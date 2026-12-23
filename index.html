@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -192,9 +193,7 @@ td{color:#34394f}
 
 <script type="module">
 
-// ======================================
 // FIREBASE INITIALIZATION
-// ======================================
 
 const F="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
 
@@ -308,17 +307,27 @@ return Date.now()<d.getTime();
 function dateVal(v){
 if(!v)return "";
 const d=v.toDate?v.toDate():new Date(v);
-return isNaN(d)?"":d.toLocaleDateString();
+return isNaN(d.getTime())?"":d.toLocaleDateString();
+}
+
+// FIXED DATE INPUT FORMAT
+function dateInputVal(v){
+if(!v)return "";
+const d=v.toDate?v.toDate():new Date(v);
+if(isNaN(d.getTime()))return "";
+const y=d.getFullYear();
+const m=String(d.getMonth()+1).padStart(2,"0");
+const day=String(d.getDate()).padStart(2,"0");
+return `${y}-${m}-${day}`;
 }
 
 function asDate(v){
 if(!v)return null;
-return v.toDate?v.toDate():new Date(v);
+const d=v.toDate?v.toDate():new Date(v);
+return isNaN(d.getTime())?null:d;
 }
 
-// ======================================
 // LOAD FIRESTORE DATA
-// ======================================
 
 async function load(){
 data={};
@@ -346,9 +355,7 @@ data.users=snap.docs.map(d=>({...d.data(),_id:d.id}));
 }
 }
 
-// ======================================
 // NAVIGATION
-// ======================================
 
 function nav(){
 const groups={
@@ -400,51 +407,59 @@ return `
 </div>`;
 }
 
-// ======================================
-// CHARTS
-// ======================================
+// CHARTS - FIXED
 
 function drawBar(id,labels,sets,max=100){
 const c=$(id);
 if(!c)return;
 
-const ctx=c.getContext("2d");
-const w=c.clientWidth,h=c.clientHeight;
+const w=c.clientWidth;
+const h=c.clientHeight;
+
+if(!w||!h)return;
+
 const dpr=window.devicePixelRatio||1;
+c.width=Math.round(w*dpr);
+c.height=Math.round(h*dpr);
 
-c.width=w*dpr;
-c.height=h*dpr;
-ctx.scale(dpr,dpr);
-
+const ctx=c.getContext("2d");
+ctx.setTransform(dpr,0,0,dpr,0,0);
 ctx.clearRect(0,0,w,h);
 
-const pad={l:35,r:12,t:15,b:30};
-const cw=w-pad.l-pad.r;
-const ch=h-pad.t-pad.b;
+const pad={l:35,r:12,t:15,b:35};
+const cw=Math.max(1,w-pad.l-pad.r);
+const ch=Math.max(1,h-pad.t-pad.b);
+
+max=Math.max(1,Number(max)||1);
 
 ctx.font="10px Arial";
+ctx.textAlign="left";
 
 for(let i=0;i<=4;i++){
-let y=pad.t+ch*i/4;
+const y=pad.t+ch*i/4;
+
 ctx.strokeStyle="#edf0f5";
 ctx.beginPath();
 ctx.moveTo(pad.l,y);
 ctx.lineTo(w-pad.r,y);
 ctx.stroke();
+
 ctx.fillStyle="#8a8fa2";
 ctx.fillText(String(Math.round(max*(1-i/4))),4,y+3);
 }
 
 const colors=["#5136b1","#159b68","#ed9a25","#d94c59"];
-const group=cw/Math.max(labels.length,1);
-const barW=Math.min(22,group/(sets.length+1));
+const count=Math.max(labels.length,1);
+const group=cw/count;
+const barW=Math.max(3,Math.min(22,group/(sets.length+1)));
 
 labels.forEach((lab,i)=>{
+
 sets.forEach((s,j)=>{
-let val=Math.max(0,Math.min(max,Number(s.values[i]||0)));
-let bh=val/max*ch;
-let x=pad.l+i*group+group/2+(j-(sets.length-1)/2)*(barW+3)-barW/2;
-let y=pad.t+ch-bh;
+const val=Math.max(0,Math.min(max,Number(s.values[i]||0)));
+const bh=val/max*ch;
+const x=pad.l+i*group+group/2+(j-(sets.length-1)/2)*(barW+3)-barW/2;
+const y=pad.t+ch-bh;
 
 ctx.fillStyle=colors[j%colors.length];
 ctx.fillRect(x,y,barW,bh);
@@ -452,7 +467,13 @@ ctx.fillRect(x,y,barW,bh);
 
 ctx.fillStyle="#777d91";
 ctx.textAlign="center";
-ctx.fillText(lab,pad.l+i*group+group/2);
+
+// IMPORTANT FIX: fillText now has 3 arguments
+ctx.fillText(
+String(lab).slice(0,12),
+pad.l+i*group+group/2,
+h-8
+);
 });
 }
 
@@ -460,32 +481,51 @@ function drawDonut(id,values){
 const c=$(id);
 if(!c)return;
 
-const ctx=c.getContext("2d");
-const w=c.clientWidth,h=c.clientHeight;
+const w=c.clientWidth;
+const h=c.clientHeight;
+
+if(!w||!h)return;
+
 const dpr=window.devicePixelRatio||1;
+c.width=Math.round(w*dpr);
+c.height=Math.round(h*dpr);
 
-c.width=w*dpr;
-c.height=h*dpr;
-ctx.scale(dpr,dpr);
+const ctx=c.getContext("2d");
+ctx.setTransform(dpr,0,0,dpr,0,0);
+ctx.clearRect(0,0,w,h);
 
-let total=values.reduce((a,b)=>a+b,0)||1;
-let start=-Math.PI/2;
+const clean=values.map(v=>Math.max(0,Number(v)||0));
+const total=clean.reduce((a,b)=>a+b,0);
 const colors=["#159b68","#ed9a25","#d94c59"];
 
-values.forEach((v,i)=>{
-let end=start+v/total*Math.PI*2;
+if(total>0){
+let start=-Math.PI/2;
+
+clean.forEach((v,i)=>{
+if(!v)return;
+const end=start+v/total*Math.PI*2;
+
 ctx.beginPath();
 ctx.arc(w/2,h/2,Math.min(w,h)*.34,start,end);
-ctx.strokeStyle=colors[i];
+ctx.strokeStyle=colors[i%colors.length];
 ctx.lineWidth=19;
 ctx.stroke();
+
 start=end;
 });
+}
 
 ctx.fillStyle="#252a40";
 ctx.font="bold 19px Arial";
 ctx.textAlign="center";
-ctx.fillText(Math.round(values[0]/total*100)+"%",w/2,h/2+6);
+ctx.textBaseline="middle";
+
+// This call also has all 3 required arguments
+ctx.fillText(
+total?Math.round(clean[0]/total*100)+"%":"0%",
+w/2,
+h/2
+);
 }
 
 function attendanceStats(arr){
@@ -515,9 +555,7 @@ return true;
 });
 }
 
-// ======================================
 // DASHBOARD
-// ======================================
 
 function dashboard(){
 const n=k=>(data[k]||[]).length;
@@ -637,10 +675,13 @@ ${body}`;
 
 if(me.role==="superadmin"){
 const schools=data.schools||[];
+const studentCounts=schools.map(x=>(data.students||[]).filter(t=>t.schoolId===x._id).length);
+const teacherCounts=schools.map(x=>(data.teachers||[]).filter(t=>t.schoolId===x._id).length);
+
 drawBar("schoolChart",schools.map(x=>(x.name||"School").slice(0,8)),[
-{values:schools.map(x=>(data.students||[]).filter(t=>t.schoolId===x._id).length)},
-{values:schools.map(x=>(data.teachers||[]).filter(t=>t.schoolId===x._id).length)}
-],Math.max(5,...schools.map(x=>(data.students||[]).filter(t=>t.schoolId===x._id).length)));
+{values:studentCounts},
+{values:teacherCounts}
+],Math.max(5,...studentCounts,...teacherCounts));
 }
 
 if(me.role==="student"){
@@ -656,16 +697,15 @@ const sets=["present","late","absent"].map(k=>({
 values:keys.map(p=>attendanceStats(filteredAttendance(p,att))[k])
 }));
 
-drawBar("attendanceBars",periods,sets,Math.max(5,...sets.flatMap(x=>x.values)));
+drawBar("attendanceBars",periods,sets,
+Math.max(5,...sets.flatMap(x=>x.values)));
 
 const st=attendanceStats(filteredAttendance("today",att));
 drawDonut("todayDonut",[st.present,st.late,st.absent]);
 }
 }
 
-// ======================================
 // REPORTS
-// ======================================
 
 function reports(){
 const att=data.attendance||[];
@@ -718,9 +758,10 @@ ${panel("Teacher statistics",`<div class="chartWrap"><canvas id="teacherChart"><
 </div>
 `;
 
+const enrollment=byMonth(students);
 drawBar("enrollChart",months.map(x=>x.label),[
-{values:byMonth(students)}
-],Math.max(5,...byMonth(students)));
+{values:enrollment}
+],Math.max(5,...enrollment));
 
 drawDonut("reportDonut",[st.present,st.late,st.absent]);
 
@@ -747,15 +788,18 @@ drawBar("performanceChart",courses.length?courses:["No data"],[
 {values:courses.map(k=>groups[k].reduce((a,b)=>a+b,0)/groups[k].length)}
 ],100);
 
+const feeAmounts=byMonth(fees,"amount");
 drawBar("feesChart",months.map(x=>x.label),[
-{values:byMonth(fees,"amount")}
-],Math.max(100,...byMonth(fees,"amount")));
+{values:feeAmounts}
+],Math.max(100,...feeAmounts));
 
 if(me.role==="superadmin"){
 const schools=data.schools||[];
+const teacherCounts=schools.map(x=>teachers.filter(t=>t.schoolId===x._id).length);
+
 drawBar("teacherChart",schools.map(x=>(x.name||"School").slice(0,8)),[
-{values:schools.map(x=>teachers.filter(t=>t.schoolId===x._id).length)}
-],Math.max(5,teachers.length));
+{values:teacherCounts}
+],Math.max(5,...teacherCounts));
 }else{
 drawBar("teacherChart",["Teachers"],[
 {values:[teachers.length]}
@@ -763,9 +807,7 @@ drawBar("teacherChart",["Teachers"],[
 }
 }
 
-// ======================================
 // NAVIGATION ROUTER
-// ======================================
 
 function go(p){
 page=p;
@@ -783,9 +825,7 @@ else if(p==="attendance")attendancePage();
 else table(p);
 }
 
-// ======================================
 // TABLES AND CRUD
-// ======================================
 
 function table(k){
 const rows=data[k]||[];
@@ -840,6 +880,11 @@ if(!confirm("Delete this record?"))return;
 
 try{
 await S.deleteDoc(S.doc(db,k,r._id));
+
+if(k==="schools"){
+await S.deleteDoc(S.doc(db,"schoolDirectory",r._id)).catch(()=>{});
+}
+
 await refresh();
 toast("Record deleted");
 }catch(e){
@@ -911,14 +956,14 @@ return `<label>Status<select name="status">
 
 if(c==="paymentStatus"){
 return `<label>Payment status<select name="paymentStatus">
-${["paid","pending","unpaid"].map(v=>`<option ${val===v?"selected":""}>${v}</option>`).join("")}
+${["paid","pending","unpaid"].map(v=>`<option value="${v}" ${val===v?"selected":""}>${v}</option>`).join("")}
 </select></label>`;
 }
 
 const type=c==="expiresAt"?"date":
 ["amount","marks","lastPaymentAmount"].includes(c)?"number":"text";
 
-let v=c==="expiresAt"&&val?dateVal(val).split("/").reverse().join("-"):val;
+const v=c==="expiresAt"?dateInputVal(val):val;
 
 return `<label>${label(c)}
 <input name="${c}" type="${type}" value="${esc(v)}" ${c==="name"?"required":""}>
@@ -983,6 +1028,7 @@ if(k==="users"&&!old._id){
 const pw=String(fd.get("password")||"");
 
 if(pw.length<6)throw Error("Password must contain at least 6 characters.");
+if(!d.schoolId)throw Error("Please select a school.");
 
 const cred=await A.createUserWithEmailAndPassword(second,d.email,pw);
 
@@ -1022,18 +1068,14 @@ $("modalError").textContent=x.message;
 };
 }
 
-// ======================================
 // REFRESH
-// ======================================
 
 async function refresh(){
 await load();
 go(page);
 }
 
-// ======================================
 // ATTENDANCE
-// ======================================
 
 function attendancePage(){
 
@@ -1056,9 +1098,7 @@ ${arr.map(x=>`
 return;
 }
 
-const arr=data.attendance||[];
 const students=data.students||[];
-
 attendanceDraft={};
 
 $("view").innerHTML=panel("Attendance register",`
@@ -1150,9 +1190,7 @@ toast("Could not save: "+e.message);
 };
 }
 
-// ======================================
 // PROFILE
-// ======================================
 
 function profile(){
 const p=me.profile||{};
@@ -1236,9 +1274,7 @@ b.onclick=()=>show(b.dataset.tab);
 show("academic");
 }
 
-// ======================================
 // SETTINGS / PASSWORD
-// ======================================
 
 function settings(){
 $("view").innerHTML=panel("Settings",`
@@ -1266,9 +1302,7 @@ toast(e.message);
 };
 }
 
-// ======================================
 // SUBSCRIPTIONS
-// ======================================
 
 function subscriptions(){
 const schools=data.schools||[];
@@ -1300,9 +1334,7 @@ b.onclick=()=>editRecord("schools",schools[+b.dataset.sub]);
 });
 }
 
-// ======================================
 // USER MANAGEMENT
-// ======================================
 
 function users(){
 const us=data.users||[];
@@ -1362,9 +1394,7 @@ toast(e.message);
 });
 }
 
-// ======================================
-// LOGIN - IMPROVED ERROR HANDLING
-// ======================================
+// LOGIN
 
 $("see").onchange=e=>{
 $("pw").type=e.target.checked?"text":"password";
@@ -1394,9 +1424,7 @@ btn.disabled=true;
 btn.textContent="Signing in...";
 
 try{
-
 await A.signInWithEmailAndPassword(auth,email,password);
-
 }catch(x){
 
 console.error("Firebase Login Error:",x.code,x.message);
@@ -1420,9 +1448,7 @@ btn.textContent="Login";
 }
 };
 
-// ======================================
 // FORGOT PASSWORD
-// ======================================
 
 $("forgot").onclick=async()=>{
 const email=$("email").value.trim().toLowerCase();
@@ -1441,9 +1467,7 @@ $("err").textContent="Unable to send reset email. Check the address and Firebase
 }
 };
 
-// ======================================
 // STUDENT REGISTRATION
-// ======================================
 
 $("reg").onclick=()=>{
 
@@ -1536,9 +1560,7 @@ await A.signOut(second).catch(()=>{});
 };
 };
 
-// ======================================
 // MENU CONTROLS
-// ======================================
 
 $("menu").onclick=()=>{
 $("sidebar").classList.toggle("open");
@@ -1575,9 +1597,7 @@ if(localStorage.getItem("schoolPortalTheme")==="dark"){
 document.body.classList.add("dark");
 }
 
-// ======================================
 // AUTHENTICATION STATE
-// ======================================
 
 async function fail(message){
 $("err").textContent=message;
@@ -1644,10 +1664,16 @@ await fail("Could not load data: "+e.message);
 }
 });
 
+// REDRAW CHARTS ON SCREEN RESIZE
+
+let resizeTimer;
+
 window.addEventListener("resize",()=>{
-if(page==="dashboard"&&me){
-dashboard();
-}
+clearTimeout(resizeTimer);
+resizeTimer=setTimeout(()=>{
+if(page==="dashboard"&&me)dashboard();
+if(page==="reports"&&me)reports();
+},150);
 });
 
 </script>
