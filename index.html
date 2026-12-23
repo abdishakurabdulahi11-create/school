@@ -1,160 +1,57 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>School Portal</title>
-
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f6f5fb;color:#24204a;font:15px Arial,sans-serif}
-button,input,select{font:inherit}
-input,select{width:100%;padding:11px;border:1px solid #d9d5ec;border-radius:9px;margin:5px 0 12px;background:#fff}
-button,.btn{border:0;border-radius:9px;padding:9px 13px;background:#ebe8f8;color:#35267a;font-weight:700;cursor:pointer}
-.pri{background:#5b3fb8;color:#fff}
-#login{min-height:100vh;display:grid;place-items:center;background:#5b3fb8;padding:18px}
-.box{background:#fff;border-radius:16px;padding:24px;width:400px;max-width:100%}
-#app,#modal,#login{display:none}
-aside{position:fixed;inset:0 auto 0 0;width:225px;background:#5b3fb8;color:#fff;padding:16px;overflow:auto}
-#nav button{display:block;width:100%;text-align:left;background:none;color:#fff;margin:3px 0}
-#nav button.on{background:#fff;color:#4a309f}
-main{margin-left:225px;padding:18px}
-.hero{background:#4b32a3;color:#fff;border-radius:14px;padding:20px;border-left:8px solid #ffa940;margin-bottom:14px}
-.hero h2{margin:0 0 6px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{border-radius:13px;padding:15px}
-.stat b{display:block;font-size:26px;margin-top:6px}
-.stat:nth-child(1){background:#e8f1ff}
-.stat:nth-child(2){background:#e3f8ec}
-.stat:nth-child(3){background:#fbe8fb}
-.stat:nth-child(4){background:#fff0dc}
-.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}
-.cols>*{min-width:0}
-.panel{background:#fff;border-radius:13px;padding:16px;margin-top:14px;overflow:auto}
+*{box-sizing:border-box}body{margin:0;background:#f6f5fb;color:#24204a;font:15px Arial,sans-serif}
+button,input,select{font:inherit}input,select{width:100%;padding:11px;border:1px solid #d9d5ec;border-radius:9px;margin:5px 0 12px;background:#fff}
+button{border:0;border-radius:9px;padding:9px 13px;background:#ebe8f8;color:#35267a;font-weight:700;cursor:pointer}.pri{background:#5b3fb8;color:#fff}
+#login{min-height:100vh;display:grid;place-items:center;background:#5b3fb8;padding:18px}.lg{display:grid;grid-template-columns:1fr 1fr;width:860px;max-width:100%;background:#fff;border-radius:22px;overflow:hidden}
+.art{background:linear-gradient(150deg,#6a4bd1,#3a2689);color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:center;line-height:1.6}.art h1{font-size:34px}.cap{font-size:42px}
+#lf{padding:38px}#lf h2{margin:0}.sub{color:#77739a}#lf input:not([type=checkbox]){background:#f5f3fd;padding:13px;border:2px solid transparent}
+#lf input:focus{border-color:#6a4bd1;outline:0}.go{width:100%;margin-top:15px;padding:14px;background:linear-gradient(90deg,#5b3fb8,#8a5cf0);color:white}
+#app,#modal{display:none}aside{position:fixed;inset:0 auto 0 0;width:225px;background:#5b3fb8;color:#fff;padding:16px;overflow:auto}
+#nav button{display:block;width:100%;text-align:left;background:none;color:#fff;margin:3px 0}#nav button.on{background:#fff;color:#4a309f}
+main{margin-left:225px;padding:18px}.hero{background:#4b32a3;color:#fff;border-radius:14px;padding:20px;margin-bottom:14px;border-left:8px solid #ffa940}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{border-radius:13px;padding:15px;background:#e8f1ff}.stat b{display:block;font-size:25px;margin-top:6px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}.panel{background:#fff;border-radius:13px;padding:16px;margin-top:14px;overflow:auto}
 .row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #eee}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;white-space:nowrap}
-.bars{display:flex;gap:10px;align-items:flex-end;height:165px}
-.bars div{flex:1;text-align:center;font-size:11px}
-.bars i{display:block;margin:auto;width:12px;border-radius:8px;background:#5b3fb8}
-#modal{position:fixed;inset:0;background:#0008;place-items:center;padding:16px;overflow:auto}
-#modal .box{max-height:90vh;overflow:auto}
-.lg{display:grid;grid-template-columns:1fr 1fr;width:860px;max-width:100%;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px #0f083066}
-.art{background:linear-gradient(150deg,#6a4bd1,#3a2689);color:#fff;padding:44px;display:flex;flex-direction:column;justify-content:center;line-height:1.6}
-.art h1{font-size:34px;margin:14px 0 6px}
-.cap{width:70px;height:70px;border-radius:22px;background:#ffffff26;display:grid;place-items:center;font-size:36px}
-#lf{padding:44px}
-#lf h2{margin:0;font-size:27px}
-.sub{color:#77739a;margin-top:6px}
-#lf input:not([type=checkbox]){background:#f5f3fd;border:2px solid transparent;border-radius:13px;padding:14px}
-#lf input:focus{border-color:#6a4bd1;outline:0;background:#fff}
-.opts{display:flex;justify-content:space-between;align-items:center;font-size:13px}
-.opts input{width:auto}
-.opts button{background:none}
-.go{width:100%;margin-top:16px;padding:15px;border-radius:13px;background:linear-gradient(90deg,#5b3fb8,#8a5cf0);color:#fff;font-size:16px}
-#err{color:#b42323}
-.user{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 0;border-bottom:1px solid #eee}
-.user div{flex:1;min-width:180px}
-.user select{width:auto;margin:0}
-#login,#modal{grid-template-columns:minmax(0,1fr);justify-items:center}
-
-/* Registration design */
-.reg-header{text-align:center;padding:12px 0}
-.reg-icon{font-size:42px}
-.reg-title{color:#6544bb;margin:6px}
-.reg-sub{color:#888;font-size:13px}
-.reg-section{padding:14px;border-radius:12px;margin:12px 0}
-.reg-section h4{margin:0 0 12px}
-.reg-purple{background:#eee9ff;color:#6544bb}
-.reg-blue{background:#e8f4ff;color:#2876b9}
-.reg-orange{background:#fff0e5;color:#c66a24}
-.reg-green{background:#e8f7ef;color:#278451}
-.reg-section label{display:block;color:#292347;font-size:13px;font-weight:600}
-.reg-section input{padding:12px;border:1px solid #ddd;background:white}
-.reg-submit{width:100%;padding:15px;background:linear-gradient(90deg,#5b3fb8,#8a5cf0);color:white;font-size:15px}
-.reg-cancel{width:100%;margin-top:9px}
-#regError{color:#b42323;font-size:13px;overflow-wrap:anywhere}
-@media(max-width:800px){
- aside{position:static;width:auto}
- #nav{display:flex;overflow:auto}
- #nav button{width:auto;white-space:nowrap}
- main{margin:0;padding:12px}
- .grid{grid-template-columns:1fr 1fr}
- .cols{grid-template-columns:1fr}
-}
-@media(max-width:700px){
- .lg{grid-template-columns:1fr}
- .art{padding:24px;text-align:center;align-items:center}
- .art h1{font-size:25px}
- #lf{padding:24px}
-}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;white-space:nowrap}
+.user{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 0;border-bottom:1px solid #eee}.user div{flex:1;min-width:180px}.user select{width:auto;margin:0}
+#modal{position:fixed;inset:0;background:#0008;place-items:center;padding:16px;overflow:auto}#modal .box{background:#fff;border-radius:16px;padding:22px;width:560px;max-width:100%;max-height:90vh;overflow:auto}
+label{display:block;font-size:13px;font-weight:600}.muted{color:#777;font-size:12px}.danger{color:#b42323}.good{color:#17834a}
+@media(max-width:800px){aside{position:static;width:auto}#nav{display:flex;overflow:auto}#nav button{width:auto;white-space:nowrap}main{margin:0;padding:12px}.grid{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:700px){.lg{grid-template-columns:1fr}.art{padding:20px;text-align:center;align-items:center}.art h1{font-size:25px}#lf{padding:24px}}
 </style>
 </head>
-
 <body>
-
-<!-- LOGIN -->
 <section id="login">
-<div class="lg">
-
-<div class="art">
-<div class="cap">🎓</div>
-<h1>School Portal</h1>
-<p>Hal meel oo ay ku kulmaan maamulka, macallimiinta, shaqaalaha iyo ardayda.</p>
-</div>
-
-<form id="lf">
-<h2>Ku soo dhawoow</h2>
-<p class="sub">Gal akoonkaaga</p>
-
-<label>Email
-<input id="email" type="email" autocomplete="username" required placeholder="magac@example.com">
-</label>
-
-<label>Password
-<input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••">
-</label>
-
-<div class="opts">
-<label><input type="checkbox" id="see"> Muuji password</label>
-<button type="button" id="forgot">Ma ilowday?</button>
-</div>
-
-<button class="go">Gal</button>
-<button type="button" id="reg" class="btn" style="width:100%;margin-top:10px;padding:13px">Samee akoon cusub</button>
-
-<p id="err" role="alert"></p>
-</form>
-
-</div>
+ <div class="lg">
+  <div class="art"><div class="cap">🎓</div><h1>School Portal</h1><p>Hal meel oo ay ku kulmaan maamulka, macallimiinta, shaqaalaha iyo ardayda.</p></div>
+  <form id="lf">
+   <h2>Ku soo dhawoow</h2><p class="sub">Gal akoonkaaga</p>
+   <label>Email<input id="email" type="email" autocomplete="username" required></label>
+   <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+   <label><input type="checkbox" id="see" style="width:auto"> Muuji password</label>
+   <button type="button" id="forgot">Ma ilowday password-ka?</button>
+   <button class="go">Gal</button>
+   <button type="button" id="reg" style="width:100%;margin-top:10px">Student registration</button>
+   <p id="err" class="danger" role="alert"></p>
+  </form>
+ </div>
 </section>
 
-<!-- MAIN APPLICATION -->
 <section id="app">
-<aside>
-<h3>🎓 School Portal</h3>
-<div id="nav"></div>
-</aside>
-<main>
-<div id="view"></div>
-</main>
+ <aside><h3>🎓 School Portal</h3><div id="nav"></div></aside>
+ <main><div id="view"></div></main>
 </section>
-
-<!-- MODAL -->
-<div id="modal">
-<form class="box" id="mf"></form>
-</div>
+<div id="modal"><form class="box" id="mf"></form></div>
 
 <script type="module">
-
-// FIREBASE CONFIGURATION
 const F="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-
-const [{initializeApp},A,S]=await Promise.all(
- ["app","auth","firestore"].map(n=>import(F+n+".js"))
-);
-
+const [{initializeApp},A,S]=await Promise.all(["app","auth","firestore"].map(n=>import(F+n+".js")));
 const app=initializeApp({
  apiKey:"AIzaSyDmr2YsU4xz9DgZnHm2HdNL6p-F-iPi6xk",
  authDomain:"school-management-system-5bdd0.firebaseapp.com",
@@ -163,817 +60,201 @@ const app=initializeApp({
  messagingSenderId:"9371185701",
  appId:"1:9371185701:web:ea6542d0a4d8b56baf05cc"
 });
-
-// SECOND AUTH SESSION
-const second=A.initializeAuth(
- initializeApp(app.options,"second"),
- {persistence:A.inMemoryPersistence}
-);
-
-const auth=A.getAuth(app);
-const db=S.getFirestore(app);
-const $=i=>document.getElementById(i);
-
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-
-// DATABASE SCHEMA
+const auth=A.getAuth(app),db=S.getFirestore(app);
+const secondApp=initializeApp(app.options,"secondary-auth");
+const second=A.initializeAuth(secondApp,{persistence:A.inMemoryPersistence});
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const roles={superadmin:"App owner",admin:"School administration",teacher:"Teacher",staff:"School staff",student:"Student"};
 const schema={
- schools:"name plan status",
- users:"uid name email role schoolId studentId parentName phone parentPhone",
- students:"id name email gender faculty department batch className phone",
- teachers:"id name email subject phone",
- staff:"name position phone",
- faculties:"name code",
- departments:"name faculty",
- batches:"name faculty academicYear",
+ schools:"name plan status paymentStatus expiresAt manualOverride lastPaymentAmount",
+ users:"name email role schoolId studentId parentName phone parentPhone active",
+ students:"name email gender faculty department batch className phone",
+ teachers:"name email subject phone",staff:"name position phone",faculties:"name code",
+ departments:"name faculty",batches:"name faculty academicYear",
  classes:"name code faculty department batch semester teacher",
- timetable:"day time course className teacher",
- attendance:"studentId date course status",
- results:"studentId course semester examType marks grade",
- fees:"studentId amount date method",
- library:"book studentId due state",
- transport:"vehicle driver route phone",
+ timetable:"day time course className teacher",attendance:"studentId date course status",
+ results:"studentId course semester examType marks grade",fees:"studentId amount date method",
+ library:"book studentId due state",transport:"vehicle driver route phone",
  announcements:"title message date"
 };
-
+const schoolPages=Object.keys(schema).filter(x=>x!=="schools"&&x!=="users");
 const pages={
  superadmin:["schools","users"],
- admin:Object.keys(schema).slice(1),
+ admin:schoolPages,
  teacher:["students","classes","timetable","attendance","results","announcements"],
  staff:["students","fees","library","transport","announcements"],
  student:["results","attendance","fees","timetable","announcements"]
 };
-
 const write={
- superadmin:pages.superadmin,
- admin:pages.admin,
- teacher:["attendance","results"],
- staff:["fees","library","transport"],
- student:[]
+ superadmin:["schools"],admin:schoolPages,
+ teacher:["attendance","results"],staff:["fees","library","transport"],student:[]
 };
-
-const roles={
- superadmin:"App owner",
- admin:"School administration",
- teacher:"Teacher",
- staff:"School staff",
- student:"Student"
-};
-
 const label=k=>k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g," $&");
-
-let me,data={},page;
-
-// LOAD USER DATA
+let me=null,data={},page="dashboard";
+const docData=async(c,id)=>{const s=await S.getDoc(S.doc(db,c,id));return s.exists()?s.data():null};
+const schoolIsActive=s=>{
+ if(!s||s.status!=="active")return false;
+ if(s.manualOverride===true)return true;
+ if(!s.expiresAt)return true;
+ const expiry=s.expiresAt.toDate?s.expiresAt.toDate():new Date(s.expiresAt);
+ return Date.now()<expiry.getTime();
+};
 async function load(){
  data={};
-
- for(const k of pages[me.role]){
-  const w=[];
-
-  if(me.role!="superadmin"){
-   w.push(S.where("schoolId","==",me.schoolId));
-  }
-
-  if(me.role=="student"&&["results","attendance","fees"].includes(k)){
-   w.push(S.where("studentId","==",me.studentId));
-  }
-
-  data[k]=(await S.getDocs(
-   S.query(S.collection(db,k),...w)
-  )).docs.map(d=>({...d.data(),_id:d.id}));
+ for(const k of pages[me.role]||[]){
+  const constraints=[];
+  if(me.role!=="superadmin")constraints.push(S.where("schoolId","==",me.schoolId));
+  if(me.role==="student"&&["results","attendance","fees"].includes(k))constraints.push(S.where("studentId","==",me.studentId));
+  const snap=await S.getDocs(S.query(S.collection(db,k),...constraints));
+  data[k]=snap.docs.map(d=>({...d.data(),_id:d.id}));
  }
 }
-
-// NAVIGATION
-function go(p){
- page=p;
-
- $("nav").innerHTML=[
-  "dashboard",
-  ...pages[me.role],
-  "profile"
- ].map(k=>`
-  <button data-p="${k}" class="${k==p?"on":""}">
-   ${label(k)}
-  </button>
- `).join("")+'<button id="out">Sign out</button>';
-
- document.querySelectorAll("[data-p]").forEach(b=>{
-  b.onclick=()=>go(b.dataset.p);
- });
-
+function nav(){
+ const items=["dashboard",...(pages[me.role]||[]),"subscriptions","profile"];
+ const allowed=items.filter(x=>me.role==="superadmin"?["dashboard","schools","users","subscriptions","profile"].includes(x):x!=="subscriptions");
+ $("nav").innerHTML=allowed.map(k=>`<button data-p="${k}" class="${k===page?"on":""}">${label(k)}</button>`).join("")+'<button id="out">Sign out</button>';
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));
  $("out").onclick=()=>A.signOut(auth);
-
- p=="dashboard"?dashboard():
- p=="profile"?profile():
- table(p);
 }
-
-const panel=(t,h)=>`
-<div class="panel">
-<h3>${t}</h3>
-${h}
-</div>`;
-
-const list=(a,x,y)=>a.slice(-5).map(r=>`
-<div class="row">
-<span>${esc(r[x])}</span>
-<b>${esc(r[y])}</b>
-</div>
-`).join("")||"Nothing yet.";
-
-// DASHBOARD
+const panel=(t,h)=>`<div class="panel"><h3>${t}</h3>${h}</div>`;
+const list=(arr,a,b)=>arr.slice(-6).map(x=>`<div class="row"><span>${esc(x[a])}</span><b>${esc(x[b])}</b></div>`).join("")||"Wax xog ah lama hayo.";
+function go(p){page=p;nav();if(p==="dashboard")dashboard();else if(p==="profile")profile();else if(p==="subscriptions")subscriptions();else if(p==="users")users();else if(p==="schools")table("schools");else table(p);}
 function dashboard(){
-
  const n=k=>(data[k]||[]).length;
-
- const money=()=>(data.fees||[]).reduce(
-  (t,f)=>t+(+f.amount||0),0
- );
-
- const cards={
-  superadmin:[
-   ["Schools",n("schools")],
-   ["Active",(data.schools||[]).filter(s=>s.status=="active").length],
-   ["Users",n("users")]
-  ],
-  admin:[
-   ["Students",n("students")],
-   ["Teachers",n("teachers")],
-   ["Staff",n("staff")],
-   ["Fees",money()]
-  ],
-  teacher:[
-   ["Students",n("students")],
-   ["Classes",n("classes")],
-   ["Attendance",n("attendance")],
-   ["Results",n("results")]
-  ],
-  staff:[
-   ["Students",n("students")],
-   ["Fees",money()],
-   ["Library",n("library")],
-   ["Vehicles",n("transport")]
-  ],
-  student:[
-   ["Results",n("results")],
-   ["Attendance",n("attendance")],
-   ["Fees paid",money()],
-   ["Announcements",n("announcements")]
-  ]
- }[me.role];
-
- const m={};
-
- (data.attendance||[]).forEach(a=>{
-  const k=String(a.date).slice(0,7);
-  m[k]??=[0,0];
-  m[k][1]++;
-  if(/^(present|jooga)$/i.test(a.status))m[k][0]++;
- });
-
- const chart=Object.keys(m).sort().slice(-6).map(k=>{
-  const p=Math.round(m[k][0]/m[k][1]*100);
-  return `<div><i style="height:${p*1.2}px"></i>${esc(k.slice(5))}<br>${p}%</div>`;
- }).join("");
-
- const main={
-  superadmin:panel("Schools",list(data.schools||[],"name","status")),
-  admin:panel("Student info",list(data.students||[],"name","className")),
-  teacher:panel("My school's timetable",list(data.timetable||[],"course","time")),
-  staff:panel("Recent payments",list(data.fees||[],"studentId","amount")),
-  student:panel("My results",list(data.results||[],"course","grade"))
- }[me.role];
-
- const side=me.role=="superadmin"?
-  panel("Plans",list(data.schools||[],"name","plan")):
-  me.role=="staff"?
-  panel("Books due",list(data.library||[],"book","due")):
-  panel("Attendance",chart?`<div class="bars">${chart}</div>`:"No attendance yet.");
-
- $("view").innerHTML=`
- <div class="hero">
- <h2>Hello, ${esc(me.name)}</h2>
- ${roles[me.role]} ${esc(me.school||"")}
- </div>
-
- <div class="grid">
- ${cards.map(c=>`
-  <div class="stat">${c[0]}<b>${c[1]}</b></div>
- `).join("")}
- </div>
-
- <div class="cols">
-  <div>
-   ${main}
-   ${data.announcements?
-    panel("Announcements",list(data.announcements,"title","message")):""}
-  </div>
-  <div>${side}</div>
- </div>
- `;
+ const schoolUsers=data.users||[];
+ const cards=me.role==="superadmin"?[
+  ["Schools",n("schools")],["Active schools",(data.schools||[]).filter(s=>schoolIsActive(s)).length],
+  ["Total accounts",n("users")],["Students",schoolUsers.filter(u=>u.role==="student").length]
+ ]:me.role==="admin"?[["Students",n("students")],["Teachers",n("teachers")],["Staff",n("staff")],["Fees records",n("fees")]]:
+ me.role==="teacher"?[["Students",n("students")],["Classes",n("classes")],["Attendance",n("attendance")],["Results",n("results")]]:
+ me.role==="staff"?[["Students",n("students")],["Fees",n("fees")],["Library",n("library")],["Transport",n("transport")]]:
+ [["Results",n("results")],["Attendance",n("attendance")],["Fees",n("fees")],["Announcements",n("announcements")]];
+ let main="",side="";
+ if(me.role==="superadmin"){
+  const rows=(data.schools||[]).map(s=>{
+   const users=schoolUsers.filter(u=>u.schoolId===s._id);
+   const students=users.filter(u=>u.role==="student").length;
+   return `<tr><td>${esc(s.name)}</td><td>${users.length}</td><td>${students}</td><td>${schoolIsActive(s)?"Active":"Blocked/Expired"}</td><td>${esc(s.plan||"-")}</td></tr>`;
+  }).join("");
+  main=panel("School overview",`<table><tr><th>School</th><th>Accounts</th><th>Students</th><th>Access</th><th>Plan</th></tr>${rows}</table>`);
+  side=panel("Subscription status",list(data.schools||[],"name","paymentStatus"));
+ }else{
+  main=panel("Overview",list(data.students||data.results||[],"name","className"));
+  side=panel("Announcements",list(data.announcements||[],"title","message"));
+ }
+ $("view").innerHTML=`<div class="hero"><h2>Hello, ${esc(me.name||"User")}</h2>${esc(roles[me.role])} ${esc(me.school||"")}</div>
+ <div class="grid">${cards.map(c=>`<div class="stat">${c[0]}<b>${c[1]}</b></div>`).join("")}</div>
+ <div class="cols"><div>${main}</div><div>${side}</div></div>`;
 }
-
-// TABLES
 function table(k){
-
- if(k=="users")return users();
-
- const cols=schema[k].split(" ");
- const can=write[me.role].includes(k);
- const show=k=="schools"?["_id",...cols]:cols;
-
- $("view").innerHTML=panel(label(k),`
- ${can?'<button class="pri" id="add">+ Add record</button>':""}
- <input id="q" placeholder="Search">
-
- <table>
- <tr>
- ${show.map(c=>`<th>${c=="_id"?"School ID":label(c)}</th>`).join("")}
- <th></th>
- </tr>
-
- ${data[k].map((r,i)=>`
- <tr class="r">
- ${show.map(c=>`<td>${esc(c=="uid"?r._id:r[c])}</td>`).join("")}
- <td>
- ${can?`
- <button data-e="${i}">Edit</button>
- <button data-d="${i}">Delete</button>
- `:""}
- </td>
- </tr>
- `).join("")}
- </table>
- `);
-
- $("q").oninput=e=>{
-  document.querySelectorAll(".r").forEach(t=>{
-   t.hidden=!t.textContent.toLowerCase().includes(e.target.value.toLowerCase());
-  });
- };
-
+ const rows=data[k]||[],cols=k==="schools"?["name","plan","status","paymentStatus","expiresAt","manualOverride","lastPaymentAmount"]:schema[k].split(" ");
+ const can=write[me.role]?.includes(k);
+ $("view").innerHTML=panel(label(k),`${can?'<button class="pri" id="add">+ Add record</button>':""}<input id="q" placeholder="Search"><table><tr>${cols.map(c=>`<th>${label(c)}</th>`).join("")}<th>Action</th></tr>
+ ${rows.map((r,i)=>`<tr class="r">${cols.map(c=>`<td>${esc(c==="expiresAt"?dateValue(r[c]):r[c])}</td>`).join("")}<td>${can?`<button data-edit="${i}">Edit</button> <button data-del="${i}">Delete</button>`:"View only"}</td></tr>`).join("")}</table>`);
+ $("q").oninput=e=>document.querySelectorAll(".r").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
  if(!can)return;
-
- $("add").onclick=()=>edit(k);
-
- document.querySelectorAll("[data-e]").forEach(b=>{
-  b.onclick=()=>edit(k,data[k][b.dataset.e]);
- });
-
- document.querySelectorAll("[data-d]").forEach(b=>{
-  b.onclick=async()=>{
-   if(!confirm("Delete this record?"))return;
-   try{
-    await S.deleteDoc(S.doc(db,k,data[k][b.dataset.d]._id));
-    data[k].splice(b.dataset.d,1);
-    go(k);
-   }catch(e){alert(e.message)}
-  };
- });
+ $("add").onclick=()=>editRecord(k);
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editRecord(k,rows[+b.dataset.edit]));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const r=rows[+b.dataset.del];if(!confirm("Ma tirtiraysaa?"))return;try{await S.deleteDoc(S.doc(db,k,r._id));await refresh();}catch(e){alert(e.message)}});
 }
-
-// ADD / EDIT RECORDS
-function edit(k,old={}){
-
- const opts={
-  status:["active","suspended"],
-  role:me.role=="superadmin"?Object.keys(roles):["teacher","staff","student"]
- };
-
- $("mf").innerHTML=`
- <h3>${label(k)}</h3>
- `+schema[k].split(" ").filter(c=>c!="grade"&&!(c=="schoolId"&&me.role!="superadmin")).map(c=>{
-  const v=c=="uid"?old._id:old[c];
-
-  return `
-  <label>${label(c)}
-  ${opts[c]?`
-   <select name="${c}">
-   ${opts[c].map(o=>`<option ${o==v?"selected":""}>${o}</option>`).join("")}
-   </select>
-  `:`
-   <input name="${c}" value="${esc(v)}"
-   type="${["date","due"].includes(c)?"date":["marks","amount"].includes(c)?"number":"text"}"
-   ${["schoolId","studentId"].includes(c)&&k=="users"?"":"required"}>
-  `}
-  </label>
-  `;
- }).join("")+`
- <button class="pri">Save</button>
- <button type="button" id="x">Cancel</button>
- `;
-
- $("modal").style.display="grid";
-
- $("x").onclick=()=> $("modal").style.display="none";
-
- $("mf").onsubmit=async e=>{
-  e.preventDefault();
-
-  const d=Object.fromEntries(new FormData(e.target));
-
-  if(me.role!="superadmin")d.schoolId=me.schoolId;
-
-  if(k=="results"){
-   d.marks=+d.marks;
-   d.grade=d.marks>=90?"A+":d.marks>=80?"A":d.marks>=70?"B":d.marks>=60?"C":d.marks>=50?"D":"F";
-  }
-
-  if(k=="fees")d.amount=+d.amount;
-
-  const id=old._id||(k=="users"?d.uid.trim():crypto.randomUUID());
-
-  try{
-   await S.setDoc(S.doc(db,k,id),d);
-
-   const i=data[k].findIndex(r=>r._id==id);
-   d._id=id;
-
-   i<0?data[k].push(d):data[k][i]=d;
-
-   $("modal").style.display="none";
-   go(k);
-
-  }catch(err){
-   alert("Save failed: "+err.message);
-  }
+function dateValue(v){if(!v)return "";const d=v.toDate?v.toDate():new Date(v);return isNaN(d)?String(v):d.toLocaleDateString();}
+function editRecord(k,old={}){
+ const fields=k==="schools"?["name","plan","status","paymentStatus","expiresAt","manualOverride","lastPaymentAmount"]:schema[k].split(" ");
+ $("mf").innerHTML=`<h3>${old._id?"Edit":"Add"} ${label(k)}</h3>`+fields.map(c=>{
+  let val=old[c]??"";
+  if(c==="expiresAt")val=old.expiresAt?dateInput(old.expiresAt):"";
+  if(c==="manualOverride")return `<label><input style="width:auto" type="checkbox" name="manualOverride" ${val===true?"checked":""}> Manual override (u oggolow school-ka inuu shaqeeyo xitaa haddii taariikhdu dhacdo)</label>`;
+  if(c==="status")return `<label>${label(c)}<select name="${c}">${["active","suspended"].map(v=>`<option ${v===val?"selected":""}>${v}</option>`).join("")}</select></label>`;
+  if(c==="paymentStatus")return `<label>${label(c)}<select name="${c}">${["paid","pending","unpaid"].map(v=>`<option ${v===val?"selected":""}>${v}</option>`).join("")}</select></label>`;
+  return `<label>${label(c)}<input name="${c}" value="${esc(val)}" ${c==="expiresAt"?'type="date"':(["lastPaymentAmount","marks","amount"].includes(c)?'type="number"':'type="text"')} ${c==="name"?"required":""}></label>`;
+ }).join("")+`<button class="pri">Save</button> <button type="button" id="cancel">Cancel</button>`;
+ $("modal").style.display="grid";$("cancel").onclick=()=>$("modal").style.display="none";
+ $("mf").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d={};
+  fields.forEach(c=>{if(c==="manualOverride")d[c]=fd.get(c)==="on";else if(c==="expiresAt"){const v=fd.get(c);d[c]=v?S.Timestamp.fromDate(new Date(v+"T23:59:59+03:00")):null;}else if(c==="lastPaymentAmount"||c==="marks"||c==="amount")d[c]=fd.get(c)===""?0:Number(fd.get(c));else d[c]=String(fd.get(c)||"").trim();});
+  if(k!=="schools")d.schoolId=me.schoolId;
+  try{const id=old._id||crypto.randomUUID();await S.setDoc(S.doc(db,k,id),d,{merge:true});
+   if(k==="schools") await S.setDoc(S.doc(db,"schoolDirectory",id),{name:d.name,schoolId:id},{merge:true});
+   $("modal").style.display="none";await refresh();}catch(x){alert("Save failed: "+x.message);}
  };
 }
-
-const say=e=>alert({
- "auth/email-already-in-use":"Email-kan hore ayaa loo isticmaalay.",
- "auth/weak-password":"Password-ku waa inuu ka badan yahay 6 xaraf."
-}[e.code]||e.message);
-
-// USER MANAGEMENT
+async function refresh(){await load();go(page);}
+function subscriptions(){
+ const schools=data.schools||[];
+ $("view").innerHTML=panel("Subscriptions & payments",`<p>Halkan waxaad ka maamuli kartaa qorshaha, lacag-bixinta iyo waqtiga uu school-ku dhacayo.</p>
+ <table><tr><th>School</th><th>Plan</th><th>Payment</th><th>Expiry</th><th>Access</th><th>Override</th><th></th></tr>
+ ${schools.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${esc(s.plan||"-")}</td><td>${esc(s.paymentStatus||"unpaid")}</td><td>${esc(dateValue(s.expiresAt)||"No expiry")}</td><td>${schoolIsActive(s)?"Active":"Blocked / Expired"}</td><td>${s.manualOverride?"ON":"OFF"}</td><td><button data-sub="${i}">Manage</button></td></tr>`).join("")}</table>`);
+ document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>editRecord("schools",schools[+b.dataset.sub]));
+}
 function users(){
-
- const sup=me.role=="superadmin";
- const allowed=sup?Object.keys(roles):["teacher","staff","student"];
-
- const school=id=>(data.schools||[]).find(s=>s._id==id)?.name||me.school||"";
-
- $("view").innerHTML=panel("Users",`
- <button class="pri" id="add">+ User cusub</button>
- <input id="q" placeholder="Raadi magac, email ama role">
-
- ${data.users.map((u,i)=>{
-  const can=u._id!=auth.currentUser.uid&&allowed.includes(u.role);
-
-  return `
-  <div class="user">
-  <div>
-  <b>${esc(u.name)}</b><br>
-  <small>
-  ${esc(u.email)}
-  ${esc(school(u.schoolId))}
-  ${esc(u.studentId)}
-  ${u.active===false?"(sugaya ogolaansho / la joojiyay)":""}
-  </small>
-  </div>
-
-  ${can?`
-  <select aria-label="Role" data-role="${i}">
-  ${allowed.map(r=>`
-   <option value="${r}" ${r==u.role?"selected":""}>${roles[r]}</option>
-  `).join("")}
-  </select>
-
-  <button data-name="${i}">Magaca</button>
-
-  ${u.email?`<button data-reset="${i}">Reset password</button>`:""}
-
-  <button data-act="${i}">${u.active===false?"Fur":"Jooji"}</button>
-  `:`<span>${roles[u.role]||""}</span>`}
-  </div>
-  `;
- }).join("")}
- `);
-
- const set=async(u,d)=>{
-  try{
-   await S.updateDoc(S.doc(db,"users",u._id),d);
-   Object.assign(u,d);
-  }catch(e){say(e)}
-  go("users");
- };
-
- const on=(a,f)=>{
-  document.querySelectorAll(`[data-${a}]`).forEach(b=>{
-   b[a=="role"?"onchange":"onclick"]=()=>f(data.users[b.dataset[a]],b);
-  });
- };
-
- on("role",(u,b)=>{
-  const d={role:b.value};
-
-  if(b.value=="student"&&!u.studentId){
-   d.studentId=prompt("Student ID:")?.trim();
-   if(!d.studentId)return go("users");
-  }
-
-  if(b.value!="superadmin"&&!u.schoolId){
-   d.schoolId=prompt("School ID:")?.trim();
-   if(!d.schoolId)return go("users");
-  }
-
-  confirm("Ma beddelaa role-ka "+u.name+"?")?
-   set(u,d):go("users");
- });
-
- on("name",u=>{
-  const n=prompt("Magaca:",u.name)?.trim();
-  if(n)set(u,{name:n});
- });
-
- on("act",u=>set(u,{active:u.active===false}));
-
- on("reset",async u=>{
-  try{
-   await A.sendPasswordResetEmail(auth,u.email);
-   alert("Link ayaa loo diray "+u.email);
-  }catch(e){say(e)}
- });
-
- $("q").oninput=e=>{
-  document.querySelectorAll(".user").forEach(r=>{
-   r.style.display=(
-    r.querySelector("div").textContent+
-    (r.querySelector("select,span")?.value||"")
-   ).toLowerCase().includes(e.target.value.toLowerCase())?"":"none";
-  });
- };
-
- // ADMIN CREATE USER
+ const sup=me.role==="superadmin",allowed=sup?["admin","teacher","staff","student"]:["teacher","staff","student"];
+ const schoolName=id=>(data.schools||[]).find(s=>s._id===id)?.name||id||"";
+ $("view").innerHTML=panel("Users",`<button class="pri" id="add">+ User cusub</button><input id="q" placeholder="Raadi magac, email ama role">
+ ${(data.users||[]).map((u,i)=>`<div class="user"><div><b>${esc(u.name)}</b><br><small>${esc(u.email)} · ${esc(roles[u.role]||u.role)} · ${esc(schoolName(u.schoolId))} ${u.active===false?"· Pending/Blocked":""}</small></div>${sup?`<span>Read only</span>`:u._id!==auth.currentUser.uid&&allowed.includes(u.role)?`<button data-active="${i}">${u.active===false?"Fur":"Jooji"}</button>`:""}</div>`).join("")}`);
+ $("q").oninput=e=>document.querySelectorAll(".user").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(e.target.value.toLowerCase())?"":"none");
+ document.querySelectorAll("[data-active]").forEach(b=>b.onclick=async()=>{const u=data.users[+b.dataset.active];try{await S.updateDoc(S.doc(db,"users",u._id),{active:u.active===false});await refresh();}catch(e){alert(e.message)}});
  $("add").onclick=()=>{
-  $("mf").innerHTML=`
-  <h3>User cusub</h3>
-
-  <label>Magaca<input name="name" required></label>
-  <label>Email<input name="email" type="email" required></label>
-  <label>Password ku meel gaar ah<input name="password" type="password" minlength="6" required></label>
-
-  <label>Role
-  <select name="role">
-  ${allowed.map(r=>`<option value="${r}">${roles[r]}</option>`).join("")}
-  </select>
-  </label>
-
-  ${sup?`
-  <label>School
-  <select name="schoolId">
-  <option value="">Midna (app owner)</option>
-  ${data.schools.map(s=>`<option value="${esc(s._id)}">${esc(s.name)}</option>`).join("")}
-  </select>
-  </label>
-  `:""}
-
-  <label>Student ID (arday kaliya)<input name="studentId"></label>
-
-  <button class="pri">Abuur</button>
-  <button type="button" id="x">Jooji</button>
-  `;
-
-  $("modal").style.display="grid";
-  $("x").onclick=()=>$("modal").style.display="none";
-
-  $("mf").onsubmit=async e=>{
-   e.preventDefault();
-
-   const {password,...d}=Object.fromEntries(new FormData(e.target));
-
-   if(!sup)d.schoolId=me.schoolId;
-
-   if(d.role!="superadmin"&&!d.schoolId)return alert("Dooro school.");
-   if(d.role=="student"&&!d.studentId)return alert("Geli Student ID.");
-
-   d.active=true;
-
-   let cred;
-
-   try{
-    cred=await A.createUserWithEmailAndPassword(second,d.email,password);
-
-    await S.setDoc(
-     S.doc(db,"users",cred.user.uid),
-     d
-    );
-
-    await A.sendEmailVerification(cred.user);
-
-    data.users.push({...d,_id:cred.user.uid});
-
-    $("modal").style.display="none";
-    go("users");
-
-   }catch(x){
-    if(cred)await A.deleteUser(cred.user).catch(()=>{});
-    say(x);
-   }finally{
-    await A.signOut(second);
-   }
+  $("mf").innerHTML=`<h3>Abuur user cusub</h3>
+  <label>Magaca<input name="name" required></label><label>Email<input name="email" type="email" required></label>
+  <label>Password (ugu yaraan 6 xaraf)<input name="password" type="password" minlength="6" required></label>
+  <label>Role<select name="role">${allowed.map(r=>`<option value="${r}">${roles[r]}</option>`).join("")}</select></label>
+  ${sup?`<label>School<select name="schoolId" required><option value="">Dooro school</option>${(data.schools||[]).map(s=>`<option value="${esc(s._id)}">${esc(s.name)}</option>`).join("")}</select></label>`:""}
+  <label>Student ID (ardayga)<input name="studentId"></label>
+  <button class="pri">Abuur</button> <button type="button" id="cancel">Cancel</button><p id="userErr" class="danger"></p>`;
+  $("modal").style.display="grid";$("cancel").onclick=()=>$("modal").style.display="none";
+  $("mf").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const {password,...d}=f;if(!sup)d.schoolId=me.schoolId;if(d.role==="student"&&!d.studentId){$("userErr").textContent="Geli Student ID.";return;}d.active=true;let cred=null,saved=false;
+   try{cred=await A.createUserWithEmailAndPassword(second,d.email,password);d.studentId=d.role==="student"?d.studentId:"";await S.setDoc(S.doc(db,"users",cred.user.uid),d);saved=true;try{await A.sendEmailVerification(cred.user);}catch(err){console.warn("Verification email failed",err);} $("modal").style.display="none";await refresh();alert("User waa la abuuray. Haddii verification email la diray, ha xaqiijiyo email-kiisa.");}
+   catch(x){if(cred&&!saved)await A.deleteUser(cred.user).catch(()=>{});$("userErr").textContent=x.message;}
+   finally{await A.signOut(second).catch(()=>{});}
   };
  };
 }
-
-// PROFILE
+function dateInput(v){const d=v.toDate?v.toDate():new Date(v);return isNaN(d)?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function profile(){
-
- const p=me.profile;
-
- $("view").innerHTML=panel("My profile",`
- ${p.photoData?`
- <img src="${esc(p.photoData)}" width="100" height="100" style="border-radius:50%;object-fit:cover">
- `:""}
-
- <p>${esc(auth.currentUser.email)}</p>
-
- <label>Photo<input type="file" id="ph" accept="image/*"></label>
- <label>Phone<input id="tel" value="${esc(p.phone)}"></label>
- <label>New password (optional)<input id="np" type="password" minlength="6"></label>
-
- <button class="pri" id="save">Save profile</button>
- `);
-
- $("save").onclick=async()=>{
-  try{
-   const d={phone:$("tel").value};
-   const f=$("ph").files[0];
-
-   if(f){
-    const img=await createImageBitmap(f);
-    const c=document.createElement("canvas");
-    const s=Math.min(1,480/Math.max(img.width,img.height));
-
-    c.width=img.width*s;
-    c.height=img.height*s;
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    d.photoData=c.toDataURL("image/jpeg",.68);
-   }
-
-   await S.setDoc(
-    S.doc(db,"profiles",auth.currentUser.uid),
-    d,{merge:true}
-   );
-
-   Object.assign(p,d);
-
-   if($("np").value){
-    await A.updatePassword(auth.currentUser,$("np").value);
-   }
-
-   alert("Profile saved.");
-   profile();
-
-  }catch(e){alert(e.message)}
- };
+ $("view").innerHTML=panel("My profile",`<p>${esc(auth.currentUser.email)}</p><label>Phone<input id="tel" value="${esc(me.profile?.phone||"")}"></label><label>New password<input id="np" type="password" minlength="6"></label><button class="pri" id="save">Save</button>`);
+ $("save").onclick=async()=>{try{await S.setDoc(S.doc(db,"profiles",auth.currentUser.uid),{phone:$("tel").value},{merge:true});if($("np").value)await A.updatePassword(auth.currentUser,$("np").value);alert("Saved.");}catch(e){alert(e.message)}};
 }
-
-// LOGIN ERROR
-const fail=async t=>{
- $("err").textContent=t;
- await A.signOut(auth);
-};
-
-// LOGIN
-$("lf").onsubmit=async e=>{
- e.preventDefault();
- $("err").textContent="";
-
- try{
-  await A.signInWithEmailAndPassword(
-   auth,
-   $("email").value.trim(),
-   $("pw").value
-  );
- }catch(x){
-  $("err").textContent="Sign-in failed. Check your email and password.";
- }
-};
-
-$("see").onchange=e=>{
- $("pw").type=e.target.checked?"text":"password";
-};
-
-// FORGOT PASSWORD
-$("forgot").onclick=async()=>{
- const m=$("email").value.trim();
-
- if(!m)return $("err").textContent="Marka hore geli email-kaaga.";
-
- try{
-  await A.sendPasswordResetEmail(auth,m);
-  $("err").textContent="Haddii akoonku jiro, link ayaa email-ka loo diray.";
- }catch(e){
-  $("err").textContent="Email-ka hubi.";
- }
-};
-
-// STUDENT REGISTRATION
+$("see").onchange=e=>$("pw").type=e.target.checked?"text":"password";
+$("lf").onsubmit=async e=>{e.preventDefault();$("err").textContent="";try{await A.signInWithEmailAndPassword(auth,$("email").value.trim(),$("pw").value);}catch(x){$("err").textContent="Email ama password waa khaldan yahay.";}};
+$("forgot").onclick=async()=>{const m=$("email").value.trim();if(!m){$("err").textContent="Geli email-kaaga marka hore.";return;}try{await A.sendPasswordResetEmail(auth,m);$("err").textContent="Haddii email-ku jiro, reset link ayaa loo diray.";}catch(e){$("err").textContent="Hubi email-ka."; }};
 $("reg").onclick=()=>{
-
- $("mf").innerHTML=`
-
- <div class="reg-header">
- <div class="reg-icon">🎓</div>
- <h2 class="reg-title">Student Registration</h2>
- <p class="reg-sub">Create your school account</p>
- </div>
-
- <div class="reg-section reg-purple">
- <h4>🏫 School Information</h4>
- <label>School Name
- <input name="schoolName" placeholder="Enter your school name" required>
- </label>
- </div>
-
- <div class="reg-section reg-blue">
- <h4>👨‍🎓 Student Information</h4>
- <label>Student Full Name
- <input name="name" placeholder="Your full name" required>
- </label>
- <label>Student Telephone
- <input name="phone" type="tel" placeholder="+252..." required>
- </label>
- </div>
-
- <div class="reg-section reg-orange">
- <h4>👨‍👩‍👦 Parent / Guardian Information</h4>
- <label>Parent Full Name
- <input name="parentName" placeholder="Parent's full name" required>
- </label>
- <label>Parent Telephone
- <input name="parentPhone" type="tel" placeholder="+252..." required>
- </label>
- </div>
-
- <div class="reg-section reg-green">
- <h4>🔐 Account Information</h4>
- <label>Email Address
- <input name="email" type="email" placeholder="example@gmail.com" required>
- </label>
- <label>Password
- <input name="password" type="password" minlength="6" placeholder="At least 6 characters" required>
- </label>
- </div>
-
- <button class="reg-submit">Create Student Account</button>
- <button type="button" id="x" class="reg-cancel">Cancel</button>
-
- <p id="regError" role="alert"></p>
- `;
-
- $("modal").style.display="grid";
-
- $("x").onclick=()=>{
-  $("modal").style.display="none";
- };
-
- $("mf").onsubmit=async e=>{
-  e.preventDefault();
-
-  const form=Object.fromEntries(new FormData(e.target));
-
-  const schoolName=form.schoolName.trim();
-  const email=form.email.trim().toLowerCase();
-
-  let cred;
-  let saved=false;
-
-  try{
-
-   // FIND SCHOOL
-   const schoolQuery=S.query(
-    S.collection(db,"schools"),
-    S.where("name","==",schoolName),
-    S.where("status","==","active")
-   );
-
-   const schoolSnap=await S.getDocs(schoolQuery);
-
-   if(schoolSnap.empty){
-    throw new Error("School not found or school is inactive. Check the school name.");
-   }
-
-   if(schoolSnap.size>1){
-    throw new Error("More than one school has this name. Contact the administrator.");
-   }
-
-   const schoolId=schoolSnap.docs[0].id;
-
-   // CREATE AUTH ACCOUNT
-   cred=await A.createUserWithEmailAndPassword(
-    second,email,form.password
-   );
-
-   // STUDENT DATA
-   const studentData={
-    name:form.name.trim(),
-    email:email,
-    phone:form.phone.trim(),
-    parentName:form.parentName.trim(),
-    parentPhone:form.parentPhone.trim(),
-    schoolId:schoolId,
-    studentId:cred.user.uid,
-    role:"student",
-    active:false
-   };
-
-   // SAVE TO FIRESTORE
-   await S.setDoc(
-    S.doc(S.getFirestore(second.app),"users",cred.user.uid),
-    studentData
-   );
-
-   saved=true;
-
-   // SEND EMAIL VERIFICATION
-   await A.sendEmailVerification(cred.user);
-
-   $("modal").style.display="none";
-
-   alert(
-    "Registration successful! A verification email has been sent. Please verify your email and wait for school administrator approval."
-   );
-
-  }catch(err){
-
-   if(cred&&!saved){
-    await A.deleteUser(cred.user).catch(()=>{});
-   }
-
-   const errorBox=$("regError");
-
-   if(errorBox){
-    errorBox.textContent=err.message;
-   }else{
-    alert(err.message);
-   }
-
-  }finally{
-   await A.signOut(second);
-  }
+ $("mf").innerHTML=`<h3>Student Registration</h3>
+ <label>School name<input name="schoolName" required></label><label>Student full name<input name="name" required></label>
+ <label>Student phone<input name="phone" required></label><label>Parent full name<input name="parentName" required></label>
+ <label>Parent phone<input name="parentPhone" required></label><label>Email<input name="email" type="email" required></label>
+ <label>Password<input name="password" type="password" minlength="6" required></label>
+ <button class="pri">Register</button> <button type="button" id="cancel">Cancel</button><p id="regErr" class="danger"></p>`;
+ $("modal").style.display="grid";$("cancel").onclick=()=>$("modal").style.display="none";
+ $("mf").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));let cred=null,saved=false;try{
+  const q=S.query(S.collection(db,"schoolDirectory"),S.where("name","==",f.schoolName.trim()));const snap=await S.getDocs(q);
+  if(snap.empty)throw Error("School lama helin. Hubi magaca school-ka.");
+  const schoolId=snap.docs[0].data().schoolId;
+  cred=await A.createUserWithEmailAndPassword(second,f.email.trim().toLowerCase(),f.password);
+  const d={name:f.name.trim(),email:f.email.trim().toLowerCase(),phone:f.phone.trim(),parentName:f.parentName.trim(),parentPhone:f.parentPhone.trim(),schoolId,studentId:cred.user.uid,role:"student",active:false};
+  await S.setDoc(S.doc(S.getFirestore(secondApp),"users",cred.user.uid),d);saved=true;
+  try{await A.sendEmailVerification(cred.user);}catch(e){console.warn(e);}
+  $("modal").style.display="none";alert("Diiwaangelintu way guulaysatay. Xaqiiji email-kaaga, kadib sug ansixinta school-ka.");
+ }catch(x){if(cred&&!saved)await A.deleteUser(cred.user).catch(()=>{});$("regErr").textContent=x.message;}finally{await A.signOut(second).catch(()=>{});}
  };
 };
-
-// AUTH STATE
+async function fail(message){$("err").textContent=message;await A.signOut(auth);}
 A.onAuthStateChanged(auth,async u=>{
-
- $("app").style.display="none";
- $("modal").style.display="none";
-
- if(!u){
-  $("login").style.display="grid";
-  return;
- }
-
+ $("app").style.display="none";$("modal").style.display="none";
+ if(!u){$("login").style.display="grid";return;}
  try{
-
-  const get=async(c,i)=>
-   (await S.getDoc(S.doc(db,c,i))).data();
-
-  me=await get("users",u.uid);
-
-  if(me?.active===false){
-   return fail("Akoonkan weli lama ansixin, ama waa la joojiyay. La xiriir maamulka school-ka.");
+  me=await docData("users",u.uid);
+  if(!me||!pages[me.role])return fail("Account is incomplete. La xiriir maamulka. UID: "+u.uid);
+  if(me.active===false)return fail("Akoonkan weli lama ansixin ama waa la joojiyay.");
+  if(me.role!=="superadmin"){
+   if(!me.schoolId)return fail("School ID ayaa ka maqan account-ka.");
+   const school=await docData("schools",me.schoolId);
+   if(!schoolIsActive(school))return fail("School-kan waa la xannibay ama subscription-kiisu wuu dhacay.");
+   me.school=school.name;
   }
-
-  if(
-   !me||
-   !pages[me.role]||
-   (me.role!="superadmin"&&!me.schoolId)||
-   (me.role=="student"&&!me.studentId)
-  ){
-   return fail("Account is incomplete. Contact the administrator. UID: "+u.uid);
-  }
-
-  if(me.role!="superadmin"){
-   const s=await get("schools",me.schoolId);
-
-   if(s?.status!="active"){
-    return fail("This school is not active.");
-   }
-
-   me.school=s.name;
-  }
-
-  me.profile=await get("profiles",u.uid)||{};
-
-  await load();
-
-  $("login").style.display="none";
-  $("app").style.display="block";
-
-  go("dashboard");
-
- }catch(e){
-  fail("Could not load data: "+e.message);
- }
-
+  me.profile=await docData("profiles",u.uid)||{};
+  await load();$("login").style.display="none";$("app").style.display="block";go("dashboard");
+ }catch(e){await fail("Could not load data: "+e.message);}
 });
-
 </script>
 </body>
 </html>
