@@ -25,10 +25,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .go{width:100%;margin-top:16px;padding:15px;border-radius:13px;background:linear-gradient(90deg,#5b3fb8,#8a5cf0);color:#fff;font-size:16px}#err{color:#b42323}
 .user{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 0;border-bottom:1px solid #eee}.user div{flex:1;min-width:180px}.user select{width:auto;margin:0}
 @media(max-width:700px){.lg{grid-template-columns:1fr}.art{padding:24px;text-align:center;align-items:center}.art h1{font-size:25px}#lf{padding:24px}}
+#login,#modal{grid-template-columns:minmax(0,1fr);justify-items:center}#reg{width:100%;margin-top:10px;padding:13px}
 </style></head><body>
 <section id="login"><div class="lg"><div class="art"><div class="cap">🎓</div><h1>School Portal</h1><p>Hal meel oo ay ku kulmaan maamulka, macallimiinta, shaqaalaha iyo ardayda.</p></div>
 <form id="lf"><h2>Ku soo dhawoow</h2><p class="sub">Gal akoonkaaga</p><label>Email<input id="email" type="email" autocomplete="username" required placeholder="magac@example.com"></label><label>Password<input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
-<div class="opts"><label><input type="checkbox" id="see"> Muuji password</label><button type="button" id="forgot">Ma ilowday?</button></div><button class="go">Gal</button><p id="err" role="alert"></p></form></div></section>
+<div class="opts"><label><input type="checkbox" id="see"> Muuji password</label><button type="button" id="forgot">Ma ilowday?</button></div><button class="go">Gal</button><button type="button" id="reg">Samee akoon cusub</button><p id="err" role="alert"></p></form></div></section>
 <section id="app"><aside><h3>🎓 School Portal</h3><div id="nav"></div></aside><main><div id="view"></div></main></section>
 <div id="modal"><form class="box" id="mf"></form></div>
 <script type="module">
@@ -102,7 +103,7 @@ function users(){
  const school=id=>(data.schools||[]).find(s=>s._id==id)?.name||me.school||"";
  $("view").innerHTML=panel("Users",`<button class="pri" id="add">+ User cusub</button><input id="q" placeholder="Raadi magac, email ama role">`+data.users.map((u,i)=>{
   const can=u._id!=auth.currentUser.uid&&allowed.includes(u.role);
-  return `<div class="user"><div><b>${esc(u.name)}</b><br><small>${esc(u.email)} ${esc(school(u.schoolId))} ${u.active===false?"(la joojiyay)":""}</small></div>${can?`<select aria-label="Role" data-role="${i}">${allowed.map(r=>`<option value="${r}" ${r==u.role?"selected":""}>${roles[r]}</option>`).join("")}</select><button data-name="${i}">Magaca</button>${u.email?`<button data-reset="${i}">Reset password</button>`:""}<button data-act="${i}">${u.active===false?"Fur":"Jooji"}</button>`:`<span>${roles[u.role]||""}</span>`}</div>`}).join(""));
+  return `<div class="user"><div><b>${esc(u.name)}</b><br><small>${esc(u.email)} ${esc(school(u.schoolId))} ${esc(u.studentId)} ${u.active===false?"(sugaya ogolaansho / la joojiyay)":""}</small></div>${can?`<select aria-label="Role" data-role="${i}">${allowed.map(r=>`<option value="${r}" ${r==u.role?"selected":""}>${roles[r]}</option>`).join("")}</select><button data-name="${i}">Magaca</button>${u.email?`<button data-reset="${i}">Reset password</button>`:""}<button data-act="${i}">${u.active===false?"Fur":"Jooji"}</button>`:`<span>${roles[u.role]||""}</span>`}</div>`}).join(""));
  const set=async(u,d)=>{try{await S.updateDoc(S.doc(db,"users",u._id),d);Object.assign(u,d)}catch(e){say(e)}go("users")};
  const on=(a,f)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b[a=="role"?"onchange":"onclick"]=()=>f(data.users[b.dataset[a]],b));
  on("role",(u,b)=>{const d={role:b.value};
@@ -143,13 +144,26 @@ const fail=async t=>{$("err").textContent=t;await A.signOut(auth)};
 $("lf").onsubmit=async e=>{e.preventDefault();$("err").textContent="";try{await A.signInWithEmailAndPassword(auth,$("email").value.trim(),$("pw").value)}catch(x){$("err").textContent="Sign-in failed. Check your email and password."}};
 $("see").onchange=e=>$("pw").type=e.target.checked?"text":"password";
 $("forgot").onclick=async()=>{const m=$("email").value.trim();if(!m)return $("err").textContent="Marka hore geli email-kaaga.";try{await A.sendPasswordResetEmail(auth,m);$("err").textContent="Haddii akoonku jiro, link ayaa email-ka loo diray."}catch(e){$("err").textContent="Email-ka hubi."}};
+// self-registration: always a pending student until an admin approves
+$("reg").onclick=()=>{
+ $("mf").innerHTML='<h3>Akoon cusub</h3><label>Magaca<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="6" required></label><label>School ID (maamulka ka qaado)<input name="schoolId" required></label><label>Student ID (arday kaliya)<input name="studentId"></label><button class="pri">Diiwaangeli</button> <button type="button" id="x">Ka noqo</button>';
+ $("modal").style.display="grid";$("x").onclick=()=>$("modal").style.display="none";
+ $("mf").onsubmit=async e=>{e.preventDefault();
+  const {password,...d}=Object.fromEntries(new FormData(e.target));
+  d.schoolId=d.schoolId.trim();d.role="student";d.active=false;let cred;
+  try{cred=await A.createUserWithEmailAndPassword(second,d.email,password);
+   await S.setDoc(S.doc(S.getFirestore(second.app),"users",cred.user.uid),d);
+   $("modal").style.display="none";alert("Waa lagu diiwaangeliyey. Sug inta maamulka school-ku kaa ansixinayo.")
+  }catch(x){if(cred)await A.deleteUser(cred.user).catch(()=>{});x.code=="permission-denied"?alert("School ID-ga hubi."):say(x)}
+  finally{await A.signOut(second)}};
+};
 A.onAuthStateChanged(auth,async u=>{
  $("app").style.display="none";$("modal").style.display="none";
  if(!u){$("login").style.display="grid";return}
  try{
   const get=async(c,i)=>(await S.getDoc(S.doc(db,c,i))).data();
   me=await get("users",u.uid);
-  if(me?.active===false)return fail("Akoonkan waa la joojiyay.");
+  if(me?.active===false)return fail("Akoonkan weli lama ansixin, ama waa la joojiyay. La xiriir maamulka school-ka.");
   if(!me||!pages[me.role]||(me.role!="superadmin"&&!me.schoolId)||(me.role=="student"&&!me.studentId))return fail("Account is incomplete. Contact the administrator. UID: "+u.uid);
   if(me.role!="superadmin"){const s=await get("schools",me.schoolId);if(s?.status!="active")return fail("This school is not active.");me.school=s.name}
   me.profile=await get("profiles",u.uid)||{};
