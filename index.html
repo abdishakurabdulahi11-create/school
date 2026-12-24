@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="so">
 <head>
@@ -9,71 +10,344 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,system-ui,sans-serif;background:#f3f6fc;color:#18243a}
+
 header{
  background:linear-gradient(100deg,#00afe9,#0750c7);
  color:white;padding:10px 14px;display:flex;
  align-items:center;justify-content:space-between;
  gap:12px;position:sticky;top:0;z-index:5;min-height:75px
 }
+
 .brand{font-weight:bold;font-size:17px}
-.identity{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
-.identity img,.identity .small-avatar{
- width:43px;height:43px;border-radius:50%;object-fit:cover;
- background:#dbeafe;color:#0759c7;display:grid;
- place-items:center;font-weight:bold;flex-shrink:0
+
+.profile-menu-wrap{
+ position:relative;
+ display:flex;
+ align-items:center;
 }
+
+.profile-trigger{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ background:transparent;
+ color:white;
+ border:0;
+ padding:5px 8px;
+ margin:0;
+ text-align:left;
+ min-width:0;
+}
+
+.profile-trigger img,
+.profile-trigger .small-avatar{
+ width:43px;
+ height:43px;
+ border-radius:50%;
+ object-fit:cover;
+ background:#dbeafe;
+ color:#0759c7;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+ flex-shrink:0;
+ border:2px solid #ffffffaa;
+}
+
 .identity-text{min-width:0}
-.identity-text b,.identity-text small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.identity-text b,
+.identity-text small{
+ display:block;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
 .identity-text b{font-size:14px}
-.identity-text small{font-size:11px;margin-top:4px;color:#e4f1ff}
-.header-actions{display:flex;flex-direction:column;gap:4px;align-items:stretch}
-.header-actions button{margin:0;padding:7px 10px;font-size:11px;min-width:100px}
-.logout-btn{background:#d52e38}
-.password-btn{background:#7046bd}
-.profile-btn{background:#ffffff;color:#0759c7}
+.identity-text small{
+ font-size:11px;
+ margin-top:4px;
+ color:#e4f1ff;
+}
+
+.profile-dropdown{
+ display:none;
+ position:absolute;
+ top:calc(100% + 10px);
+ right:0;
+ width:190px;
+ background:white;
+ border:1px solid #e0e6ef;
+ border-radius:13px;
+ padding:7px;
+ box-shadow:0 8px 25px #0003;
+ z-index:100;
+}
+
+.profile-dropdown.open{display:block}
+
+.profile-dropdown button{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:white;
+ color:#18243a;
+ padding:12px;
+ margin:2px 0;
+ border-radius:8px;
+ font-size:13px;
+}
+
+.profile-dropdown button:hover{background:#eef4ff}
+
+.profile-dropdown .logout-option{
+ color:#d52e38;
+ border-top:1px solid #eee;
+}
+
 .menu-btn{background:#ffffff22;color:white}
+
 header button{border-radius:8px}
+
 main{max-width:850px;margin:auto;padding:18px}
 h2{font-size:25px}
-.card{background:white;border:1px solid #e0e6ef;border-radius:18px;padding:17px;margin-bottom:15px;box-shadow:0 2px 8px #00000008}
-input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;background:white}
-button{background:#075ecb;color:white;border:0;padding:11px 15px;border-radius:10px;font:inherit;cursor:pointer;margin:3px}
+
+.card{
+ background:white;
+ border:1px solid #e0e6ef;
+ border-radius:18px;
+ padding:17px;
+ margin-bottom:15px;
+ box-shadow:0 2px 8px #00000008
+}
+
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ margin:7px 0 13px;
+ border:1px solid #cbd5e1;
+ border-radius:11px;
+ font:inherit;
+ background:white
+}
+
+button{
+ background:#075ecb;
+ color:white;
+ border:0;
+ padding:11px 15px;
+ border-radius:10px;
+ font:inherit;
+ cursor:pointer;
+ margin:3px
+}
+
 button:disabled{opacity:.5}
 .red{background:#d52e38!important;color:white}
 .green{background:#168747!important}
-.tiles,.stats,.schools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.tile,.stat{background:white;color:#18243a;border:1px solid #dfe5ee;border-radius:18px;padding:17px 10px;text-align:center;min-width:0}
+
+.tiles,.stats,.schools{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ margin:14px 0
+}
+
+.tile,.stat{
+ background:white;
+ color:#18243a;
+ border:1px solid #dfe5ee;
+ border-radius:18px;
+ padding:17px 10px;
+ text-align:center;
+ min-width:0
+}
+
 .tile{font-weight:bold;font-size:16px}
-.tile i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;background:var(--c);border-radius:16px;font-style:normal;font-size:28px}
-.stat b{display:block;font-size:24px;margin:6px 0;color:var(--c)}
+
+.tile i{
+ display:grid;
+ place-items:center;
+ width:58px;
+ height:58px;
+ margin:0 auto 10px;
+ background:var(--c);
+ border-radius:16px;
+ font-style:normal;
+ font-size:28px
+}
+
+.stat b{
+ display:block;
+ font-size:24px;
+ margin:6px 0;
+ color:var(--c)
+}
+
 .stat small{color:#68758a}
-.avatar{width:115px;height:115px;border-radius:50%;object-fit:cover;margin:10px auto;border:4px solid #075ecb;display:block}
-.avatar-empty{width:110px;height:110px;border-radius:50%;margin:15px auto;background:#dbeafe;color:#075ecb;display:grid;place-items:center;font-size:40px;font-weight:bold}
-.upload{display:block;background:#eaf2ff;color:#075ecb;padding:14px;border-radius:12px;font-weight:bold;cursor:pointer}
+
+.avatar{
+ width:115px;
+ height:115px;
+ border-radius:50%;
+ object-fit:cover;
+ margin:10px auto;
+ border:4px solid #075ecb;
+ display:block
+}
+
+.avatar-empty{
+ width:110px;
+ height:110px;
+ border-radius:50%;
+ margin:15px auto;
+ background:#dbeafe;
+ color:#075ecb;
+ display:grid;
+ place-items:center;
+ font-size:40px;
+ font-weight:bold
+}
+
+.upload{
+ display:block;
+ background:#eaf2ff;
+ color:#075ecb;
+ padding:14px;
+ border-radius:12px;
+ font-weight:bold;
+ cursor:pointer
+}
+
 .upload input{display:none}
-.school-card{background:white;border:1px solid #dfe5ee;border-top:6px solid var(--c);border-radius:17px;padding:15px;min-width:0}
+
+.school-card{
+ background:white;
+ border:1px solid #dfe5ee;
+ border-top:6px solid var(--c);
+ border-radius:17px;
+ padding:15px;
+ min-width:0
+}
+
 .school-card h3{margin:4px 0 8px}
-.school-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-.school-metrics div{background:#f1f5fb;padding:10px;border-radius:10px;font-size:12px}
-.school-metrics b{display:block;font-size:19px;margin-top:4px;color:#075ecb;overflow-wrap:anywhere}
-.track{height:10px;background:#e9edf5;border-radius:10px;overflow:hidden;margin:6px 0 12px}
+
+.school-metrics{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;
+ margin:12px 0
+}
+
+.school-metrics div{
+ background:#f1f5fb;
+ padding:10px;
+ border-radius:10px;
+ font-size:12px
+}
+
+.school-metrics b{
+ display:block;
+ font-size:19px;
+ margin-top:4px;
+ color:#075ecb;
+ overflow-wrap:anywhere
+}
+
+.track{
+ height:10px;
+ background:#e9edf5;
+ border-radius:10px;
+ overflow:hidden;
+ margin:6px 0 12px
+}
+
 .track div{height:100%;background:#168747}
-.tag{display:inline-block;padding:4px 10px;border-radius:20px;color:white;font-size:12px}
-.day{background:white;border-radius:14px;overflow:hidden;margin-bottom:12px;border:1px solid #dfe5ee}
-.day h4{margin:0;background:#075ecb;color:white;padding:12px}
-.slot{padding:12px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px}
+
+.tag{
+ display:inline-block;
+ padding:4px 10px;
+ border-radius:20px;
+ color:white;
+ font-size:12px
+}
+
+.day{
+ background:white;
+ border-radius:14px;
+ overflow:hidden;
+ margin-bottom:12px;
+ border:1px solid #dfe5ee
+}
+
+.day h4{
+ margin:0;
+ background:#075ecb;
+ color:white;
+ padding:12px
+}
+
+.slot{
+ padding:12px;
+ border-bottom:1px solid #eee;
+ display:flex;
+ align-items:center;
+ gap:10px
+}
+
 .slot div{flex:1;min-width:0}
 .slot small{display:block;color:#64748b;margin-top:5px}
-.bar-chart{display:flex;align-items:end;gap:12px;height:130px;justify-content:space-around}
+
+.bar-chart{
+ display:flex;
+ align-items:end;
+ gap:12px;
+ height:130px;
+ justify-content:space-around
+}
+
 .bar-item{text-align:center;flex:1;font-size:12px}
-.bar{background:#168747;border-radius:7px 7px 0 0;min-height:3px;margin:5px auto;width:35px}
-#drawer{display:none;position:fixed;inset:0 auto 0 0;width:270px;background:white;z-index:20;padding:20px;box-shadow:0 0 0 100vw #0007;overflow:auto}
+.bar{
+ background:#168747;
+ border-radius:7px 7px 0 0;
+ min-height:3px;
+ margin:5px auto;
+ width:35px
+}
+
+#drawer{
+ display:none;
+ position:fixed;
+ inset:0 auto 0 0;
+ width:270px;
+ background:white;
+ z-index:20;
+ padding:20px;
+ box-shadow:0 0 0 100vw #0007;
+ overflow:auto
+}
+
 #drawer.open{display:block}
-#drawer button{display:block;width:100%;text-align:left;background:#f2f5fa;color:#18243a;margin:7px 0}
-#drawer button.active{background:#dceaff;color:#075ecb}
+
+#drawer button{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#f2f5fa;
+ color:#18243a;
+ margin:7px 0
+}
+
+#drawer button.active{
+ background:#dceaff;
+ color:#075ecb
+}
+
 .notice{border-left:6px solid #12998a}
 .progress{background:#edf1f8;border-radius:10px;height:10px;overflow:hidden}
 .progress div{height:100%;background:#168747}
+
 @media(max-width:480px){
  main{padding:10px}
  .tiles,.stats,.schools{gap:8px}
@@ -81,13 +355,19 @@ button:disabled{opacity:.5}
  .tile{font-size:14px}
  header{padding:8px;gap:5px}
  .brand{font-size:12px}
- .identity{gap:5px}
- .identity img,.identity .small-avatar{width:35px;height:35px}
- .identity-text b{font-size:11px;max-width:115px}
+ .profile-trigger{gap:5px;padding:5px}
+ .profile-trigger img,
+ .profile-trigger .small-avatar{
+  width:35px;
+  height:35px
+ }
+ .identity-text b{
+  font-size:11px;
+  max-width:115px
+ }
  .identity-text small{font-size:9px}
- .header-actions{gap:3px}
- .header-actions button{min-width:83px;padding:6px 5px;font-size:10px}
  .menu-btn{padding:7px}
+ .profile-dropdown{width:180px}
 }
 </style>
 </head>
@@ -95,18 +375,23 @@ button:disabled{opacity:.5}
 <body>
 
 <header>
- <div class="identity" id="out">
-  <div class="small-avatar">S</div>
-  <div class="identity-text">
-   <b>School Portal</b>
-   <small>Loading...</small>
-  </div>
- </div>
+ <div class="brand">🎓 School Portal</div>
 
- <div class="header-actions">
-  <button class="logout-btn" data-a="logout">Logout</button>
-  <button class="password-btn" data-a="password">Change Password</button>
-  <button class="profile-btn" data-a="profile">Profile</button>
+ <div class="profile-menu-wrap">
+  <button class="profile-trigger" data-a="profileMenu">
+   <div id="headerAvatar" class="small-avatar">U</div>
+
+   <div class="identity-text">
+    <b id="headerName">User</b>
+    <small id="headerRole">Loading...</small>
+   </div>
+  </button>
+
+  <div class="profile-dropdown" id="profileDropdown">
+   <button data-a="profile">👤 Profile</button>
+   <button data-a="password">🔐 Change Password</button>
+   <button class="logout-option" data-a="logout">🚪 Logout</button>
+  </div>
  </div>
 
  <button class="menu-btn" data-a="drawer">☰</button>
@@ -237,10 +522,10 @@ function error(e){
 // =====================================
 
 function login(){
- $('#out').innerHTML=`
- <div class="identity-text">
- <b>School Portal</b><small>Login</small>
- </div>`;
+ $('#headerAvatar').textContent='S';
+ $('#headerName').textContent='School Portal';
+ $('#headerRole').textContent='Login';
+ $('#profileDropdown').classList.remove('open');
 
  show(`
  <div class="card">
@@ -296,22 +581,26 @@ async function updateHeader(){
  const p=await get('profiles/'+u.uid)||{};
 
  const name=p.name||me.name||u.displayName||'User';
-
  const role=isSuper?'Super Admin':(roles[me.role]||me.role||'User');
 
- const photo=p.photoURL||'';
+ const avatar=$('#headerAvatar');
 
- $('#out').innerHTML=`
- ${
-  photo
-  ? `<img src="${esc(photo)}" alt="Profile picture">`
-  : `<div class="small-avatar">${esc(name.charAt(0).toUpperCase())}</div>`
+ if(p.photoURL){
+  avatar.outerHTML=`
+   <img id="headerAvatar"
+        src="${esc(p.photoURL)}"
+        alt="Profile">
+  `;
+ }else{
+  avatar.outerHTML=`
+   <div id="headerAvatar" class="small-avatar">
+    ${esc(name.charAt(0).toUpperCase())}
+   </div>
+  `;
  }
- <div class="identity-text">
-  <b>${esc(name)}</b>
-  <small>${esc(role)}</small>
- </div>
- `;
+
+ $('#headerName').textContent=name;
+ $('#headerRole').textContent=role;
 }
 
 // =====================================
@@ -386,9 +675,6 @@ async function profilePage(){
 // =====================================
 // PROFILE PHOTO - DATABASE STORAGE
 // =====================================
-
-// Sawirka waxaa loo yareynayaa JPEG si uusan u noqon file weyn.
-// Kadib waxaa lagu kaydinayaa profiles/{uid}/photoURL.
 
 async function compressImage(file){
  return new Promise((resolve,reject)=>{
@@ -999,6 +1285,14 @@ document.addEventListener('click',async e=>{
  const k=b.dataset.k;
  const u=auth.currentUser;
 
+ // PROFILE DROPDOWN
+ if(a==='profileMenu'){
+  if(!u)return;
+  e.stopPropagation();
+  $('#profileDropdown').classList.toggle('open');
+  return;
+ }
+
  try{
   if(a==='login'){
    await auth.signInWithEmailAndPassword(
@@ -1037,6 +1331,8 @@ document.addEventListener('click',async e=>{
 
   // CHANGE PASSWORD
   if(a==='password'){
+   $('#profileDropdown')?.classList.remove('open');
+
    if(!u?.email)return alert('Email lama helin.');
 
    await auth.sendPasswordResetEmail(u.email);
@@ -1052,6 +1348,7 @@ document.addEventListener('click',async e=>{
 
   // PROFILE
   if(a==='profile'){
+   $('#profileDropdown')?.classList.remove('open');
    page='profile';
    $('#drawer').classList.remove('open');
    await load();
@@ -1213,6 +1510,16 @@ document.addEventListener('click',async e=>{
 });
 
 // =====================================
+// CLOSE PROFILE MENU WHEN CLICKING OUTSIDE
+// =====================================
+
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.profile-menu-wrap')){
+  $('#profileDropdown')?.classList.remove('open');
+ }
+});
+
+// =====================================
 // CHANGE EVENTS
 // =====================================
 
@@ -1258,7 +1565,10 @@ auth.onAuthStateChanged(async user=>{
   isSuper=false;
   page='dash';
 
-  $('#out').innerHTML='';
+  $('#headerAvatar').textContent='S';
+  $('#headerName').textContent='School Portal';
+  $('#headerRole').textContent='Login';
+  $('#profileDropdown').classList.remove('open');
   $('#drawer').classList.remove('open');
 
   login();
