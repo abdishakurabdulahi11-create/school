@@ -20,8 +20,9 @@ const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>
 const show=h=>$('#app').innerHTML=h,COURSES=['Calculus','Algebra','Statistics'],TOTAL=24;
 if(!firebaseConfig.apiKey){show('<div class="card">Marka hore geli firebaseConfig.</div>');throw 0}
 firebase.initializeApp(firebaseConfig);
+firebase.database.INTERNAL.forceLongPolling();
 const auth=firebase.auth(),db=firebase.database();
-const get=async p=>{let t;try{return (await Promise.race([db.ref(p).once('value'),new Promise((_,no)=>t=setTimeout(()=>no(new Error('database-ka jawaab ma bixin ('+p+')')),15000))])).val()}catch(x){throw new Error(p+': '+x.message)}finally{clearTimeout(t)}},set=(p,v)=>db.ref(p).set(v);
+const get=async p=>{let t;try{return (await Promise.race([db.ref(p).once('value'),new Promise((_,no)=>t=setTimeout(()=>no(new Error('database-ka jawaab ma bixin ('+p+')')),45000))])).val()}catch(x){throw new Error(p+': '+x.message)}finally{clearTimeout(t)}},set=(p,v)=>db.ref(p).set(v);
 const fail=e=>{show(`<div class="card red"><b>Cillad:</b><p>${esc(e.message)}</p><p>UID: ${esc(auth.currentUser?.uid||'-')}</p><button data-a="load">Isku day mar kale</button></div>`)};
 let me,sid,isSuper,open,busy=false,date=new Date().toLocaleDateString('en-CA'),course=COURSES[0];
 const field=(n,l,t='text')=>`<label>${l}<input id="${n}" type="${t}"></label>`;
