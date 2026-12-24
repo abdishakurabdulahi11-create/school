@@ -9,184 +9,85 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,system-ui,sans-serif;background:#f3f6fc;color:#18243a}
-
 header{
  background:linear-gradient(100deg,#00afe9,#0750c7);
- color:white;padding:10px 13px;
- display:flex;align-items:center;
- justify-content:space-between;
- gap:7px;position:sticky;top:0;z-index:5;
- min-height:65px
+ color:white;padding:10px 14px;display:flex;
+ align-items:center;justify-content:space-between;
+ gap:12px;position:sticky;top:0;z-index:5;min-height:75px
 }
-header button{margin:0}
-.brand{font-weight:bold;font-size:17px;white-space:nowrap}
-header #out{min-width:0}
-header .profile-top{max-width:180px}
-header .profile-top b,header .profile-top small{
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+.brand{font-weight:bold;font-size:17px}
+.identity{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.identity img,.identity .small-avatar{
+ width:43px;height:43px;border-radius:50%;object-fit:cover;
+ background:#dbeafe;color:#0759c7;display:grid;
+ place-items:center;font-weight:bold;flex-shrink:0
 }
-header .logout-btn{
- background:#d52e38;color:white;
- padding:10px;border-radius:10px;
- font-size:12px;white-space:nowrap
-}
-header .menu-btn{
- background:#ffffff22;color:white;
- padding:10px;border-radius:10px
-}
-
+.identity-text{min-width:0}
+.identity-text b,.identity-text small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.identity-text b{font-size:14px}
+.identity-text small{font-size:11px;margin-top:4px;color:#e4f1ff}
+.header-actions{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.header-actions button{margin:0;padding:7px 10px;font-size:11px;min-width:100px}
+.logout-btn{background:#d52e38}
+.password-btn{background:#7046bd}
+.profile-btn{background:#ffffff;color:#0759c7}
+.menu-btn{background:#ffffff22;color:white}
+header button{border-radius:8px}
 main{max-width:850px;margin:auto;padding:18px}
 h2{font-size:25px}
-.card{
- background:white;border:1px solid #e0e6ef;
- border-radius:18px;padding:17px;margin-bottom:15px;
- box-shadow:0 2px 8px #00000008
-}
-input,select,textarea{
- width:100%;padding:13px;margin:7px 0 13px;
- border:1px solid #cbd5e1;border-radius:11px;
- font:inherit;background:white
-}
-button{
- background:#075ecb;color:white;border:0;
- padding:11px 15px;border-radius:10px;
- font:inherit;cursor:pointer;margin:3px
-}
+.card{background:white;border:1px solid #e0e6ef;border-radius:18px;padding:17px;margin-bottom:15px;box-shadow:0 2px 8px #00000008}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;background:white}
+button{background:#075ecb;color:white;border:0;padding:11px 15px;border-radius:10px;font:inherit;cursor:pointer;margin:3px}
 button:disabled{opacity:.5}
 .red{background:#d52e38!important;color:white}
 .green{background:#168747!important}
-
-.tiles,.stats,.schools{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;margin:14px 0
-}
-.tile,.stat{
- background:white;color:#18243a;
- border:1px solid #dfe5ee;border-radius:18px;
- padding:17px 10px;text-align:center;min-width:0
-}
+.tiles,.stats,.schools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.tile,.stat{background:white;color:#18243a;border:1px solid #dfe5ee;border-radius:18px;padding:17px 10px;text-align:center;min-width:0}
 .tile{font-weight:bold;font-size:16px}
-.tile i{
- display:grid;place-items:center;width:58px;height:58px;
- margin:0 auto 10px;background:var(--c);
- border-radius:16px;font-style:normal;font-size:28px
-}
+.tile i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;background:var(--c);border-radius:16px;font-style:normal;font-size:28px}
 .stat b{display:block;font-size:24px;margin:6px 0;color:var(--c)}
 .stat small{color:#68758a}
-
-.profile-top{
- display:flex;align-items:center;gap:8px;
- background:#ffffff22;padding:5px 12px 5px 5px;
- border-radius:30px;color:white;min-width:0
-}
-.profile-top img,.small-avatar{
- width:39px;height:39px;border-radius:50%;
- object-fit:cover;background:#dbeafe;
- display:grid;place-items:center;
- color:#0759c7;font-weight:bold;flex-shrink:0
-}
-.profile-top span:last-child{text-align:left;min-width:0}
-.profile-top b,.profile-top small{display:block}
-.profile-top b{font-size:13px}
-.profile-top small{font-size:11px}
-
-.avatar{
- width:115px;height:115px;border-radius:50%;
- object-fit:cover;margin:10px auto;
- border:4px solid #075ecb;display:block
-}
-.avatar-empty{
- width:110px;height:110px;border-radius:50%;
- margin:15px auto;background:#dbeafe;color:#075ecb;
- display:grid;place-items:center;font-size:40px;font-weight:bold
-}
-.upload{
- display:block;background:#eaf2ff;color:#075ecb;
- padding:14px;border-radius:12px;
- font-weight:bold;cursor:pointer
-}
+.avatar{width:115px;height:115px;border-radius:50%;object-fit:cover;margin:10px auto;border:4px solid #075ecb;display:block}
+.avatar-empty{width:110px;height:110px;border-radius:50%;margin:15px auto;background:#dbeafe;color:#075ecb;display:grid;place-items:center;font-size:40px;font-weight:bold}
+.upload{display:block;background:#eaf2ff;color:#075ecb;padding:14px;border-radius:12px;font-weight:bold;cursor:pointer}
 .upload input{display:none}
-
-.school-card{
- background:white;border:1px solid #dfe5ee;
- border-top:6px solid var(--c);
- border-radius:17px;padding:15px;min-width:0
-}
+.school-card{background:white;border:1px solid #dfe5ee;border-top:6px solid var(--c);border-radius:17px;padding:15px;min-width:0}
 .school-card h3{margin:4px 0 8px}
-.school-metrics{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:8px;margin:12px 0
-}
-.school-metrics div{
- background:#f1f5fb;padding:10px;
- border-radius:10px;font-size:12px
-}
-.school-metrics b{
- display:block;font-size:19px;margin-top:4px;
- color:#075ecb;overflow-wrap:anywhere
-}
-
-.track{
- height:10px;background:#e9edf5;
- border-radius:10px;overflow:hidden;margin:6px 0 12px
-}
+.school-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.school-metrics div{background:#f1f5fb;padding:10px;border-radius:10px;font-size:12px}
+.school-metrics b{display:block;font-size:19px;margin-top:4px;color:#075ecb;overflow-wrap:anywhere}
+.track{height:10px;background:#e9edf5;border-radius:10px;overflow:hidden;margin:6px 0 12px}
 .track div{height:100%;background:#168747}
-.tag{
- display:inline-block;padding:4px 10px;
- border-radius:20px;color:white;font-size:12px
-}
-.day{
- background:white;border-radius:14px;overflow:hidden;
- margin-bottom:12px;border:1px solid #dfe5ee
-}
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;color:white;font-size:12px}
+.day{background:white;border-radius:14px;overflow:hidden;margin-bottom:12px;border:1px solid #dfe5ee}
 .day h4{margin:0;background:#075ecb;color:white;padding:12px}
-.slot{
- padding:12px;border-bottom:1px solid #eee;
- display:flex;align-items:center;gap:10px
-}
+.slot{padding:12px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px}
 .slot div{flex:1;min-width:0}
 .slot small{display:block;color:#64748b;margin-top:5px}
-
-.bar-chart{
- display:flex;align-items:end;gap:12px;
- height:130px;justify-content:space-around
-}
+.bar-chart{display:flex;align-items:end;gap:12px;height:130px;justify-content:space-around}
 .bar-item{text-align:center;flex:1;font-size:12px}
-.bar{
- background:#168747;border-radius:7px 7px 0 0;
- min-height:3px;margin:5px auto;width:35px
-}
-
-#drawer{
- display:none;position:fixed;inset:0 auto 0 0;
- width:270px;background:white;z-index:20;
- padding:20px;box-shadow:0 0 0 100vw #0007;overflow:auto
-}
+.bar{background:#168747;border-radius:7px 7px 0 0;min-height:3px;margin:5px auto;width:35px}
+#drawer{display:none;position:fixed;inset:0 auto 0 0;width:270px;background:white;z-index:20;padding:20px;box-shadow:0 0 0 100vw #0007;overflow:auto}
 #drawer.open{display:block}
-#drawer button{
- display:block;width:100%;text-align:left;
- background:#f2f5fa;color:#18243a;margin:7px 0
-}
+#drawer button{display:block;width:100%;text-align:left;background:#f2f5fa;color:#18243a;margin:7px 0}
 #drawer button.active{background:#dceaff;color:#075ecb}
-
 .notice{border-left:6px solid #12998a}
 .progress{background:#edf1f8;border-radius:10px;height:10px;overflow:hidden}
 .progress div{height:100%;background:#168747}
-
 @media(max-width:480px){
  main{padding:10px}
  .tiles,.stats,.schools{gap:8px}
  .card{padding:12px}
  .tile{font-size:14px}
- .brand{font-size:14px}
- header{padding:8px;gap:4px}
- header .profile-top{padding:4px;gap:4px}
- header .profile-top img,
- header .small-avatar{width:32px;height:32px}
- header .profile-top b{font-size:11px}
- header .profile-top small{font-size:9px}
- header .logout-btn{padding:9px 6px;font-size:11px}
- header .menu-btn{padding:9px 7px}
+ header{padding:8px;gap:5px}
+ .brand{font-size:12px}
+ .identity{gap:5px}
+ .identity img,.identity .small-avatar{width:35px;height:35px}
+ .identity-text b{font-size:11px;max-width:115px}
+ .identity-text small{font-size:9px}
+ .header-actions{gap:3px}
+ .header-actions button{min-width:83px;padding:6px 5px;font-size:10px}
+ .menu-btn{padding:7px}
 }
 </style>
 </head>
@@ -194,9 +95,20 @@ button:disabled{opacity:.5}
 <body>
 
 <header>
- <div class="brand">🎓 School Portal</div>
- <div id="out"></div>
- <button class="logout-btn" data-a="logout">Logout</button>
+ <div class="identity" id="out">
+  <div class="small-avatar">S</div>
+  <div class="identity-text">
+   <b>School Portal</b>
+   <small>Loading...</small>
+  </div>
+ </div>
+
+ <div class="header-actions">
+  <button class="logout-btn" data-a="logout">Logout</button>
+  <button class="password-btn" data-a="password">Change Password</button>
+  <button class="profile-btn" data-a="profile">Profile</button>
+ </div>
+
  <button class="menu-btn" data-a="drawer">☰</button>
 </header>
 
@@ -211,10 +123,8 @@ button:disabled{opacity:.5}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script>
-
 // =====================================
 // FIREBASE CONFIGURATION
 // =====================================
@@ -232,13 +142,9 @@ const firebaseConfig={
 firebase.initializeApp(firebaseConfig);
 
 const auth=firebase.auth();
-const storage=firebase.storage();
-
 const $=s=>document.querySelector(s);
 
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>
- '&#'+c.charCodeAt(0)+';'
-);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 let me=null;
 let sid=null;
@@ -250,10 +156,7 @@ let selectedDate=new Date().toLocaleDateString('en-CA');
 
 const COURSES=['Calculus','Algebra','Statistics'];
 
-const DAYS=[
- 'Sabti','Axad','Isniin','Talaado',
- 'Arbaco','Khamiis','Jimce'
-];
+const DAYS=['Sabti','Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce'];
 
 const roles={
  admin:'School Admin',
@@ -287,12 +190,11 @@ function field(id,label,type='text'){
 }
 
 // =====================================
-// FIREBASE DATABASE REST
+// FIREBASE DATABASE
 // =====================================
 
 async function rest(path,method='GET',body){
  const u=auth.currentUser;
-
  if(!u)throw Error('Login ayaa loo baahan yahay');
 
  const token=await u.getIdToken();
@@ -320,6 +222,7 @@ const push=(p,v)=>rest(p,'POST',v);
 const remove=p=>rest(p,'DELETE');
 
 function error(e){
+ console.error(e);
  show(`
  <div class="card">
  <h3 style="color:#d32f2f">Cilad ayaa dhacday</h3>
@@ -334,7 +237,10 @@ function error(e){
 // =====================================
 
 function login(){
- $('#out').innerHTML='';
+ $('#out').innerHTML=`
+ <div class="identity-text">
+ <b>School Portal</b><small>Login</small>
+ </div>`;
 
  show(`
  <div class="card">
@@ -357,7 +263,6 @@ function login(){
 }
 
 async function register(){
-
  const name=$('#name').value.trim();
  const code=$('#code').value.trim().toUpperCase();
  const email=$('#remail').value.trim();
@@ -371,57 +276,41 @@ async function register(){
 
  const credential=await auth.createUserWithEmailAndPassword(email,pass);
 
- try{
+ await set('users/'+credential.user.uid,code);
 
-  await set('users/'+credential.user.uid,code);
+ await set(`members/${code}/${credential.user.uid}`,{
+  name,email,role:'pending',createdAt:Date.now()
+ });
 
-  await set(`members/${code}/${credential.user.uid}`,{
-   name,
-   email,
-   role:'pending',
-   createdAt:Date.now()
-  });
-
-  alert('Codsigaaga waa la diray. Admin ayaa ansixinaya.');
-
- }catch(e){
-  throw e;
- }
+ alert('Codsigaaga waa la diray. Admin ayaa ansixinaya.');
 }
 
 // =====================================
-// HEADER PROFILE
+// HEADER
 // =====================================
 
 async function updateHeader(){
-
  const u=auth.currentUser;
-
  if(!u||!me)return;
 
  const p=await get('profiles/'+u.uid)||{};
 
- const name=p.name||me.name||u.displayName||'Super Admin';
+ const name=p.name||me.name||u.displayName||'User';
 
- const role=isSuper
-  ? 'Super Admin'
-  : (roles[me.role]||me.role);
+ const role=isSuper?'Super Admin':(roles[me.role]||me.role||'User');
+
+ const photo=p.photoURL||'';
 
  $('#out').innerHTML=`
- <button class="profile-top" data-a="profile">
-
  ${
-  p.photoURL
-  ? `<img src="${esc(p.photoURL)}" alt="Profile">`
-  : `<span class="small-avatar">${esc(name[0].toUpperCase())}</span>`
+  photo
+  ? `<img src="${esc(photo)}" alt="Profile picture">`
+  : `<div class="small-avatar">${esc(name.charAt(0).toUpperCase())}</div>`
  }
-
- <span>
+ <div class="identity-text">
   <b>${esc(name)}</b>
   <small>${esc(role)}</small>
- </span>
-
- </button>
+ </div>
  `;
 }
 
@@ -430,24 +319,15 @@ async function updateHeader(){
 // =====================================
 
 function navigation(){
-
- const available=isSuper
-  ? menus
-  : menus.filter(x=>{
-
-   if(x[0]=='people')return me.role=='admin';
-
-   if(x[0]=='finance')
-    return me.role=='admin'||me.role=='student';
-
-   if(x[0]=='att')
-    return ['admin','teacher','student'].includes(me.role);
-
-   return true;
-  });
+ const available=isSuper?menus:menus.filter(x=>{
+  if(x[0]==='people')return me.role==='admin';
+  if(x[0]==='finance')return me.role==='admin'||me.role==='student';
+  if(x[0]==='att')return ['admin','teacher','student'].includes(me.role);
+  return true;
+ });
 
  $('#nav').innerHTML=available.map(x=>`
- <button class="${page==x[0]?'active':''}"
+ <button class="${page===x[0]?'active':''}"
  data-a="page" data-id="${x[0]}">
  ${x[1]} ${x[2]}
  </button>
@@ -459,21 +339,14 @@ function navigation(){
 // =====================================
 
 async function profilePage(){
-
  const u=auth.currentUser;
-
  const p=await get('profiles/'+u.uid)||{};
 
+ const name=p.name||me?.name||u.displayName||'User';
  const photo=p.photoURL||'';
-
- const name=p.name||me?.name||u.displayName||'Super Admin';
-
- const role=isSuper
-  ? 'Super Admin'
-  : (roles[me?.role]||me?.role);
+ const role=isSuper?'Super Admin':(roles[me?.role]||me?.role||'User');
 
  show(`
-
  <h2>My Profile</h2>
 
  <div class="card" style="text-align:center">
@@ -481,83 +354,113 @@ async function profilePage(){
  ${
   photo
   ? `<img class="avatar" src="${esc(photo)}" alt="Profile picture">`
-  : `<div class="avatar-empty">${esc(name[0].toUpperCase())}</div>`
+  : `<div class="avatar-empty">${esc(name.charAt(0).toUpperCase())}</div>`
  }
 
  <h2>${esc(name)}</h2>
 
- <span class="tag" style="background:#168747">
- ${esc(role)}
- </span>
+ <span class="tag" style="background:#168747">${esc(role)}</span>
 
  <label class="upload">
  📷 Upload Profile Picture
- <input id="profileFile" type="file"
- accept="image/jpeg,image/png,image/webp">
+ <input id="profileFile" type="file" accept="image/jpeg,image/png,image/webp">
  </label>
 
- <p id="photoStatus">Sawirkaaga halkan ka beddel.</p>
+ <p id="photoStatus">Dooro sawirka aad rabto.</p>
 
  </div>
 
  <div class="card">
-
  <p><b>Role:</b> ${esc(role)}</p>
-
  <p><b>Email:</b> ${esc(u.email)}</p>
-
  <p><b>School ID:</b> ${esc(sid||'Super Admin')}</p>
-
  <p><b>User ID:</b> ${esc(u.uid)}</p>
 
  <button data-a="password">Change Password</button>
-
- <button data-a="dash">
- Back to Dashboard
- </button>
-
- <button class="red" data-a="logout">
- Logout
- </button>
-
+ <button data-a="dash">Back to Dashboard</button>
+ <button class="red" data-a="logout">Logout</button>
  </div>
-
  `);
 }
 
 // =====================================
-// PROFILE PHOTO UPLOAD
+// PROFILE PHOTO - DATABASE STORAGE
 // =====================================
 
-async function uploadPhoto(file){
+// Sawirka waxaa loo yareynayaa JPEG si uusan u noqon file weyn.
+// Kadib waxaa lagu kaydinayaa profiles/{uid}/photoURL.
 
+async function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onerror=()=>reject(Error('Sawirka lama akhrin karin.'));
+
+  reader.onload=()=>{
+   const img=new Image();
+
+   img.onerror=()=>reject(Error('Sawirka ma furmayo.'));
+
+   img.onload=()=>{
+    const canvas=document.createElement('canvas');
+
+    const max=400;
+    let w=img.width;
+    let h=img.height;
+
+    if(w>h&&w>max){
+     h=Math.round(h*max/w);
+     w=max;
+    }else if(h>max){
+     w=Math.round(w*max/h);
+     h=max;
+    }
+
+    canvas.width=w;
+    canvas.height=h;
+
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(img,0,0,w,h);
+
+    resolve(canvas.toDataURL('image/jpeg',0.72));
+   };
+
+   img.src=reader.result;
+  };
+
+  reader.readAsDataURL(file);
+ });
+}
+
+async function uploadPhoto(file){
  if(!file)return;
 
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))
-  return alert('Sawir JPG, PNG ama WEBP ah isticmaal.');
+  return alert('Isticmaal sawir JPG, PNG ama WEBP ah.');
 
  if(file.size>5*1024*1024)
   return alert('Sawirku waa inuu ka yaraadaa 5MB.');
 
  const status=$('#photoStatus');
 
- if(status)status.textContent='Uploading...';
+ if(status)status.textContent='Sawirka waa la diyaarinayaa...';
 
  const u=auth.currentUser;
 
- const ref=storage.ref(`profilePhotos/${u.uid}/profile`);
+ if(!u)throw Error('Fadlan marka hore login samee.');
 
- await ref.put(file,{contentType:file.type});
+ const photoURL=await compressImage(file);
 
- const url=await ref.getDownloadURL();
+ const old=await get('profiles/'+u.uid)||{};
 
  await set('profiles/'+u.uid,{
-  photoURL:url,
-  name:me.name||u.displayName||'Super Admin',
+  ...old,
+  name:old.name||me?.name||u.displayName||'User',
+  photoURL,
   updatedAt:Date.now()
  });
 
- alert('Sawirka waa la kaydiyey.');
+ alert('Sawirka Profile-ka waa la kaydiyey.');
 
  await load();
 }
@@ -567,10 +470,8 @@ async function uploadPhoto(file){
 // =====================================
 
 function meter(label,value){
-
  return `
  <p style="margin-bottom:4px">${label}: ${value}%</p>
-
  <div class="track">
  <div style="width:${Math.min(value,100)}%"></div>
  </div>
@@ -578,32 +479,23 @@ function meter(label,value){
 }
 
 function attendanceStats(data){
-
  const values=Object.values(data||{});
-
  const all=values.flatMap(x=>
-  typeof x==='object'&&x!==null
-   ? Object.values(x)
-   : [x]
+  typeof x==='object'&&x!==null?Object.values(x):[x]
  );
 
  const p=all.filter(x=>x==='P').length;
  const l=all.filter(x=>x==='L').length;
  const a=all.filter(x=>x==='A').length;
-
  const total=all.length||1;
 
  return `
  <div class="card">
-
  <h3>📊 Attendance Statistics</h3>
-
  ${meter('Joogay',Math.round(p/total*100))}
  ${meter('Daahay',Math.round(l/total*100))}
  ${meter('Maqnaa',Math.round(a/total*100))}
-
  <p>Wadarta: ${all.length}</p>
-
  </div>
  `;
 }
@@ -613,12 +505,8 @@ function attendanceStats(data){
 // =====================================
 
 async function superView(){
-
  const [schools,members,attendance,fees]=await Promise.all([
-  get('schools'),
-  get('members'),
-  get('att'),
-  get('fees')
+  get('schools'),get('members'),get('att'),get('fees')
  ]);
 
  const sc=schools||{};
@@ -627,23 +515,15 @@ async function superView(){
  const fee=fees||{};
 
  function info(id){
-
   const m=Object.values(mem[id]||{});
   const f=Object.values(fee[id]||{});
-
   const n=r=>m.filter(x=>x.role===r).length;
-
   const total=f.reduce((t,x)=>t+(Number(x.total)||0),0);
-
   const paid=f.reduce((t,x)=>t+(Number(x.paid)||0),0);
-
-  const marks=Object.values(att[id]||{})
-   .flatMap(x=>Object.values(x||{}));
-
+  const marks=Object.values(att[id]||{}).flatMap(x=>Object.values(x||{}));
   const present=marks.filter(x=>x==='P').length;
   const late=marks.filter(x=>x==='L').length;
   const absent=marks.filter(x=>x==='A').length;
-
   const count=marks.length||1;
 
   return {
@@ -651,45 +531,30 @@ async function superView(){
    teachers:n('teacher'),
    staff:n('staff')+n('admin'),
    pending:n('pending'),
-   total,
-   paid,
-   due:total-paid,
-   present,
-   late,
-   absent,
+   total,paid,due:total-paid,
+   present,late,absent,
    attendance:Math.round(present/count*100),
    marks:marks.length
   };
  }
 
  const all=Object.keys(sc);
-
  const data=all.map(id=>({id,x:info(id)}));
-
  const sum=k=>data.reduce((t,v)=>t+v.x[k],0);
 
  const stat=(label,value,icon,color)=>`
  <div class="stat" style="--c:${color}">
- <span>${icon}</span>
- <b>${value}</b>
- <small>${label}</small>
- </div>
- `;
-
- // SCHOOL DETAIL
+ <span>${icon}</span><b>${value}</b><small>${label}</small>
+ </div>`;
 
  if(openedSchool&&sc[openedSchool]){
-
   const x=info(openedSchool);
 
   show(`
-
   <button data-a="backSchools">← Dhammaan iskuullada</button>
-
   <h2>🏫 ${esc(sc[openedSchool].name)}</h2>
 
   <div class="stats">
-
   ${stat('Arday',x.students,'🎓','#075ecb')}
   ${stat('Macallimiin',x.teachers,'👨‍🏫','#8b35d6')}
   ${stat('Staff',x.staff,'👥','#12998a')}
@@ -698,44 +563,28 @@ async function superView(){
   ${stat('La bixiyey',money(x.paid),'✅','#168747')}
   ${stat('Haraaga',money(x.due),'❗','#d32f38')}
   ${stat('Attendance',x.attendance+'%','📊','#8b35d6')}
-
   </div>
 
   ${attendanceStats(att[openedSchool])}
 
   <div class="card">
-
   <h3>Finance Statistics</h3>
-
   ${meter('La bixiyey',x.total?Math.round(x.paid/x.total*100):0)}
-
   <p>Total: ${money(x.total)}</p>
   <p>Paid: ${money(x.paid)}</p>
   <p>Due: ${money(x.due)}</p>
-
   </div>
 
-  <button data-a="manage" data-id="${esc(openedSchool)}">
-  Manage School
-  </button>
-
-  <button data-a="rename" data-id="${esc(openedSchool)}">
-  Beddel magaca
-  </button>
-
+  <button data-a="manage" data-id="${esc(openedSchool)}">Manage School</button>
+  <button data-a="rename" data-id="${esc(openedSchool)}">Beddel magaca</button>
   `);
-
   return;
  }
 
- // ALL SCHOOLS
-
  show(`
-
  <h2>Super Admin Dashboard</h2>
 
  <div class="stats">
-
  ${stat('Iskuullo',all.length,'🏫','#075ecb')}
  ${stat('Arday',sum('students'),'🎓','#8b35d6')}
  ${stat('Macallimiin',sum('teachers'),'👨‍🏫','#12998a')}
@@ -744,33 +593,23 @@ async function superView(){
  ${stat('Total Fees',money(sum('total')),'💰','#075ecb')}
  ${stat('La bixiyey',money(sum('paid')),'✅','#168747')}
  ${stat('Haraaga',money(sum('due')),'❗','#d32f38')}
-
  </div>
 
  <div class="card">
-
  <h3>➕ Abuur Iskuul Cusub</h3>
-
  ${field('schoolName','Magaca iskuulka')}
-
  <button data-a="createSchool">Abuur iskuul</button>
-
  </div>
 
  <h2>Dhammaan Iskuullada (${all.length})</h2>
 
  <div class="schools">
-
  ${data.map(({id,x},i)=>`
-
  <div class="school-card" style="--c:${['#075ecb','#8b35d6','#12998a','#f58a0b','#d6336c'][i%5]}">
-
  <h3>🏫 ${esc(sc[id].name||'School')}</h3>
-
  <small>School ID: ${esc(id)}</small>
 
  <div class="school-metrics">
-
  <div>🎓 Arday<b>${x.students}</b></div>
  <div>👨‍🏫 Macallimiin<b>${x.teachers}</b></div>
  <div>👥 Staff<b>${x.staff}</b></div>
@@ -779,34 +618,17 @@ async function superView(){
  <div>✅ Paid<b>${money(x.paid)}</b></div>
  <div>❗ Due<b>${money(x.due)}</b></div>
  <div>📊 Attendance<b>${x.attendance}%</b></div>
-
  </div>
 
- <div>
  <small>Attendance</small>
- <div class="track">
- <div style="width:${x.attendance}%"></div>
+ <div class="track"><div style="width:${x.attendance}%"></div></div>
+
+ <button data-a="schoolDetail" data-id="${esc(id)}">View Dashboard</button>
+ <button data-a="manage" data-id="${esc(id)}">Manage</button>
+ <button data-a="rename" data-id="${esc(id)}">Rename</button>
  </div>
- </div>
-
- <button data-a="schoolDetail" data-id="${esc(id)}">
- View Dashboard
- </button>
-
- <button data-a="manage" data-id="${esc(id)}">
- Manage
- </button>
-
- <button data-a="rename" data-id="${esc(id)}">
- Rename
- </button>
-
- </div>
-
  `).join('')}
-
  </div>
-
  `);
 }
 
@@ -815,72 +637,42 @@ async function superView(){
 // =====================================
 
 function timetable(data,admin){
-
  const rows=Object.entries(data||{});
-
  let html='<h2>🕒 Timetable</h2>';
 
  DAYS.forEach(day=>{
-
   const list=rows.filter(([id,x])=>x.day===day);
-
   if(!list.length)return;
 
   html+=`
-
   <div class="day">
-
   <h4>${day}</h4>
-
   ${list.map(([id,x])=>`
-
   <div class="slot">
-
   <b>${esc(x.time)}</b>
-
   <div>
   <b>${esc(x.course)}</b>
   <small>${esc(x.teacher||'-')} · ${esc(x.room||'-')}</small>
   </div>
-
-  ${admin?`
-   <button class="red" data-a="deleteTime" data-id="${esc(id)}">✕</button>
-  `:''}
-
+  ${admin?`<button class="red" data-a="deleteTime" data-id="${esc(id)}">✕</button>`:''}
   </div>
-
   `).join('')}
-
-  </div>
-
-  `;
+  </div>`;
  });
 
- if(!rows.length)
-  html+='<div class="card">Timetable lama gelin.</div>';
+ if(!rows.length)html+='<div class="card">Timetable lama gelin.</div>';
 
  if(admin){
-
   html+=`
-
   <div class="card">
-
   <h3>Ku dar xiisad</h3>
-
-  <select id="tday">
-  ${DAYS.map(x=>`<option>${x}</option>`).join('')}
-  </select>
-
+  <select id="tday">${DAYS.map(x=>`<option>${x}</option>`).join('')}</select>
   ${field('ttime','Waqti','time')}
   ${field('tcourse','Maaddo')}
   ${field('tteacher','Macalin')}
   ${field('troom','Qol')}
-
   <button data-a="addTime">Ku dar</button>
-
-  </div>
-
-  `;
+  </div>`;
  }
 
  return html;
@@ -891,387 +683,217 @@ function timetable(data,admin){
 // =====================================
 
 async function schoolView(){
-
  const u=auth.currentUser;
-
  const school=await get('schools/'+sid+'/name')||'School';
-
  const role=me.role;
-
  const admin=role==='admin';
  const student=role==='student';
  const teacher=role==='teacher';
 
  if(role==='pending'){
-
   show(`
   <h2>Hello, ${esc(me.name)}</h2>
   <div class="card">Codsigaaga weli waa la sugayaa.</div>
   `);
-
   return;
  }
 
  const members=await get('members/'+sid)||{};
 
- const students=Object.entries(members)
-  .filter(([id,x])=>x.role==='student');
-
- const teachers=Object.entries(members)
-  .filter(([id,x])=>x.role==='teacher');
+ const students=Object.entries(members).filter(([id,x])=>x.role==='student');
+ const teachers=Object.entries(members).filter(([id,x])=>x.role==='teacher');
 
  const tt=await get('table/'+sid)||{};
  const news=await get('news/'+sid)||{};
  const fees=await get('fees/'+sid)||{};
 
  const myFee=fees[u.uid]||{total:0,paid:0};
-
  const due=Number(myFee.total||0)-Number(myFee.paid||0);
 
  const myAtt=student
   ? await get(`att/${sid}/${u.uid}`)||{}
   : await get('att/'+sid)||{};
 
- const allMarks=student
-  ? Object.values(myAtt)
-  : Object.values(myAtt).flatMap(x=>Object.values(x||{}));
+ const allMarks=student?Object.values(myAtt):Object.values(myAtt).flatMap(x=>Object.values(x||{}));
 
  const present=allMarks.filter(x=>x==='P').length;
  const absent=allMarks.filter(x=>x==='A').length;
  const late=allMarks.filter(x=>x==='L').length;
 
  const today=DAYS[(new Date().getDay()+1)%7];
-
  const next=Object.values(tt).filter(x=>x.day===today);
 
  const stat=(label,value,icon,color)=>`
  <div class="stat" style="--c:${color}">
  ${icon}<b>${value}</b><small>${label}</small>
- </div>
- `;
+ </div>`;
 
  navigation();
 
  let html='';
 
- // DASHBOARD
-
  if(page==='dash'){
-
   html+=`
-
-  <h2>
-  Hello, ${esc(me.name)}
-  <br>
-  <small>${esc(roles[role])} · ${esc(school)}</small>
-  </h2>
+  <h2>Hello, ${esc(me.name)}
+  <br><small>${esc(roles[role])} · ${esc(school)}</small></h2>
 
   <div class="tiles">
-
   ${menus.filter(x=>{
-
    if(x[0]==='people')return admin;
    if(x[0]==='finance')return admin||student;
-
    return true;
-
   }).slice(1).map(([p,i,l],n)=>`
-
   <button class="tile" data-a="page" data-id="${p}"
   style="--c:${['#075ecb','#8b35d6','#12998a','#f58a0b','#d6336c'][n%5]}">
-
   <i>${i}</i>${l}
-
   </button>
-
   `).join('')}
-
-  </div>
-
-  `;
+  </div>`;
 
   if(admin){
-
    html+=`
-
    <div class="stats">
-
    ${stat('Arday',students.length,'🎓','#075ecb')}
    ${stat('Macallimiin',teachers.length,'👨‍🏫','#8b35d6')}
-
    ${stat('Total Fees',money(Object.values(fees).reduce((a,x)=>a+(+x.total||0),0)),'💰','#12998a')}
-
    ${stat('La bixiyey',money(Object.values(fees).reduce((a,x)=>a+(+x.paid||0),0)),'✅','#168747')}
-
-   </div>
-
-   `;
+   </div>`;
   }
 
   if(student){
-
    html+=`
-
    <div class="stats">
-
    ${stat('Total Fees',money(myFee.total),'💰','#075ecb')}
    ${stat('Paid',money(myFee.paid),'✅','#168747')}
    ${stat('Due',money(due),'❗','#d32f38')}
    ${stat('Attendance',present+'','📊','#8b35d6')}
-
    </div>
-
    <div class="card" style="border-left:7px solid ${due>0?'#d32f38':'#168747'}">
-
    <h3>EXAM PERMIT</h3>
-
    <h3>${due>0?'Blocked':'Check with Finance'}</h3>
-
    ${due>0?'Pay your outstanding fees or contact Finance.':'Your financial balance is clear.'}
-
-   </div>
-
-   `;
+   </div>`;
   }
 
   html+=attendanceStats(myAtt);
 
   html+=`
-
   <div class="card">
-
   <h3>📅 Today's Classes</h3>
-
   ${next.map(x=>`
-
   <div class="slot">
-
   <b>${esc(x.time)}</b>
-
-  <div>
-  <b>${esc(x.course)}</b>
-  <small>${esc(x.teacher||'-')} · ${esc(x.room||'-')}</small>
+  <div><b>${esc(x.course)}</b>
+  <small>${esc(x.teacher||'-')} · ${esc(x.room||'-')}</small></div>
   </div>
-
-  </div>
-
   `).join('')||'Maanta xiisado ma jiraan.'}
-
   </div>
-
-  `;
-
-  html+=`
 
   <h3>📢 Ogeysiisyada</h3>
-
   ${Object.values(news).slice(-3).reverse().map(x=>`
   <div class="card notice">${esc(x)}</div>
-  `).join('')||'<div class="card">Ogeysiis ma jiro.</div>'}
-
-  `;
+  `).join('')||'<div class="card">Ogeysiis ma jiro.</div>'}`;
  }
 
  // PEOPLE
-
  if(page==='people'&&admin){
-
   html=`
-
   <h2>Dadka iskuulka</h2>
-
   <div class="card">
-
   ${Object.entries(members).map(([id,m])=>`
-
   <div class="card">
-
   <b>${esc(m.name)}</b>
   <small>${esc(m.email)}</small>
-
   <select data-role="${esc(id)}">
-
   ${['pending','student','teacher','staff','admin'].map(r=>`
-
   <option ${m.role===r?'selected':''}>${r}</option>
-
   `).join('')}
-
   </select>
-
-  <button class="red" data-a="removeMember" data-id="${esc(id)}">
-  Ka saar
-  </button>
-
+  <button class="red" data-a="removeMember" data-id="${esc(id)}">Ka saar</button>
   </div>
-
   `).join('')||'Xubno ma jiraan.'}
-
-  </div>
-
-  `;
+  </div>`;
  }
 
  // ATTENDANCE
-
  if(page==='att'){
-
   if(student){
-
    html=`
-
    <h2>My Attendance</h2>
-
    <div class="stats">
-
    ${stat('Present',present,'✅','#168747')}
    ${stat('Absent',absent,'❌','#d32f38')}
    ${stat('Late',late,'⏰','#f58a0b')}
-
    </div>
-
-   ${attendanceStats(myAtt)}
-
-   `;
-
+   ${attendanceStats(myAtt)}`;
   }else{
-
    html=`
-
    <h2>Attendance Management</h2>
-
    <div class="card">
-
-   <select id="course">
-   ${COURSES.map(c=>`<option>${c}</option>`).join('')}
-   </select>
-
+   <select id="course">${COURSES.map(c=>`<option>${c}</option>`).join('')}</select>
    <input id="attDate" type="date" value="${selectedDate}">
-
    ${students.map(([id,m])=>`
-
    <div class="card">
-
    <b>${esc(m.name)}</b><br>
-
    ${[['P','Present'],['L','Late'],['A','Absent']].map(([k,v])=>`
-
-   <button data-a="mark" data-id="${esc(id)}" data-k="${k}">
-   ${v}
-   </button>
-
+   <button data-a="mark" data-id="${esc(id)}" data-k="${k}">${v}</button>
    `).join('')}
-
    </div>
-
    `).join('')}
-
-   </div>
-
-   `;
+   </div>`;
   }
  }
 
  // FINANCE
-
  if(page==='finance'){
-
   if(student){
-
    html=`
-
    <h2>My Finance</h2>
-
    <div class="stats">
-
    ${stat('Total',money(myFee.total),'💰','#075ecb')}
    ${stat('Paid',money(myFee.paid),'✅','#168747')}
    ${stat('Due',money(due),'❗','#d32f38')}
-
-   </div>
-
-   `;
-
+   </div>`;
   }else if(admin){
-
    html=`
-
    <h2>Finance Management</h2>
-
    ${students.map(([id,m])=>{
-
     const f=fees[id]||{};
-
     return `
-
     <div class="card">
-
     <b>${esc(m.name)}</b>
-
     <p>Total: ${money(f.total)} · Paid: ${money(f.paid)}</p>
-
-    <button data-a="editFee" data-id="${esc(id)}">
-    Beddel Fees
-    </button>
-
-    </div>
-
-    `;
-
-   }).join('')}
-
-   `;
+    <button data-a="editFee" data-id="${esc(id)}">Beddel Fees</button>
+    </div>`;
+   }).join('')}`;
   }
  }
 
  // TIMETABLE
-
- if(page==='table'){
-  html=timetable(tt,admin);
- }
+ if(page==='table')html=timetable(tt,admin);
 
  // NEWS
-
  if(page==='news'){
-
   html='<h2>Ogeysiisyada</h2>';
 
   if(admin){
-
    html+=`
-
    <div class="card">
-
    ${field('newNews','Ogeysiis cusub')}
-
    <button data-a="addNews">Dir ogeysiis</button>
-
-   </div>
-
-   `;
+   </div>`;
   }
 
   html+=Object.entries(news).reverse().map(([id,n])=>`
-
   <div class="card notice">
-
   ${esc(n)}
-
-  ${admin?`
-   <button class="red" data-a="deleteNews" data-id="${esc(id)}">Tirtir</button>
-  `:''}
-
+  ${admin?`<button class="red" data-a="deleteNews" data-id="${esc(id)}">Tirtir</button>`:''}
   </div>
-
   `).join('');
  }
 
- // PROFILE
-
  if(page==='profile'){
-
   await profilePage();
-
   return;
  }
 
@@ -1283,7 +905,6 @@ async function schoolView(){
 // =====================================
 
 async function load(){
-
  const u=auth.currentUser;
 
  if(!u){
@@ -1294,7 +915,6 @@ async function load(){
  isSuper=await get('supers/'+u.uid)===true;
 
  if(isSuper){
-
   const p=await get('profiles/'+u.uid)||{};
 
   me={
@@ -1303,75 +923,48 @@ async function load(){
    email:u.email
   };
 
-  // PROFILE FIX FOR SUPER ADMIN
+  sid=null;
+
+  await updateHeader();
 
   if(page==='profile'){
-
-   await updateHeader();
-
    await profilePage();
-
    return;
   }
 
   if(!openedSchool){
-
-   sid=null;
-
-   await updateHeader();
-
    await superView();
-
    return;
   }
  }
 
  if(!isSuper){
-
   sid=await get('users/'+u.uid);
 
   if(!sid){
-
    show(`
-
    <div class="card">
-
    <h2>Account incomplete</h2>
-
    Account-kan school ID kuma xirna.
-
    <p>UID: ${esc(u.uid)}</p>
-
-   </div>
-
-   `);
-
+   </div>`);
    return;
   }
 
   me=await get(`members/${sid}/${u.uid}`);
 
   if(!me){
-
    show('<div class="card">Account-kaaga lama helin.</div>');
-
    return;
   }
 
   if(me.role==='pending'){
-
+   await updateHeader();
    show(`
-
    <div class="card">
-
    <h2>Hello ${esc(me.name)}</h2>
-
    Codsigaaga wali waa la sugayaa.
-
-   </div>
-
-   `);
-
+   </div>`);
    return;
   }
  }
@@ -1379,26 +972,17 @@ async function load(){
  await updateHeader();
 
  if(page==='profile'){
-
   await profilePage();
-
   return;
  }
 
  if(isSuper&&openedSchool){
-
   sid=openedSchool;
-
   await schoolView();
-
  }else if(isSuper){
-
   await superView();
-
  }else{
-
   await schoolView();
-
  }
 }
 
@@ -1407,9 +991,7 @@ async function load(){
 // =====================================
 
 document.addEventListener('click',async e=>{
-
  const b=e.target.closest('button');
-
  if(!b)return;
 
  const a=b.dataset.a;
@@ -1418,39 +1000,30 @@ document.addEventListener('click',async e=>{
  const u=auth.currentUser;
 
  try{
-
   if(a==='login'){
-
    await auth.signInWithEmailAndPassword(
     $('#email').value.trim(),
     $('#pass').value
    );
-
    return;
   }
 
   if(a==='register'){
-
    await register();
-
    return;
   }
 
   if(a==='forgot'){
-
-   await auth.sendPasswordResetEmail($('#email').value.trim());
-
+   const email=$('#email').value.trim();
+   if(!email)return alert('Geli email-kaaga.');
+   await auth.sendPasswordResetEmail(email);
    alert('Email-kaaga hubi.');
-
    return;
   }
 
   // LOGOUT
-
   if(a==='logout'){
-
-   if(!confirm('Ma hubtaa inaad ka baxdo account-ka?'))
-    return;
+   if(!confirm('Ma hubtaa inaad ka baxdo account-ka?'))return;
 
    openedSchool=null;
    sid=null;
@@ -1459,90 +1032,59 @@ document.addEventListener('click',async e=>{
    page='dash';
 
    await auth.signOut();
-
    return;
   }
 
-  // PASSWORD
-
+  // CHANGE PASSWORD
   if(a==='password'){
+   if(!u?.email)return alert('Email lama helin.');
 
    await auth.sendPasswordResetEmail(u.email);
-
    alert('Password reset link ayaa email-kaaga loo diray.');
-
    return;
   }
 
   // DRAWER
-
   if(a==='drawer'){
-
    $('#drawer').classList.toggle('open');
-
    return;
   }
 
   // PROFILE
-
   if(a==='profile'){
-
    page='profile';
-
-   openedSchool=null;
-
-   sid=null;
-
+   $('#drawer').classList.remove('open');
    await load();
-
    return;
   }
 
   // DASHBOARD
-
   if(a==='dash'){
-
    page='dash';
-
    openedSchool=null;
-
    sid=null;
-
    await load();
-
    return;
   }
 
   // PAGE NAVIGATION
-
   if(a==='page'){
-
    page=id;
-
    $('#drawer').classList.remove('open');
-
    await load();
-
    return;
   }
 
   // REFRESH
-
   if(a==='reload'){
-
    await load();
-
    return;
   }
 
   // SUPER ADMIN CREATE SCHOOL
-
   if(a==='createSchool'){
-
    const name=$('#schoolName').value.trim();
-
-   if(!name)
-    return alert('Geli magaca iskuulka.');
+   if(!name)return alert('Geli magaca iskuulka.');
 
    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -1553,134 +1095,79 @@ document.addEventListener('click',async e=>{
    const schoolId='SCH-'+random;
 
    await set('schools/'+schoolId,{
-    name,
-    createdAt:Date.now()
+    name,createdAt:Date.now()
    });
 
    alert('Iskuulka waa la abuuray. ID: '+schoolId);
-
    await load();
-
    return;
   }
 
   // SCHOOL DETAIL
-
-  if(a==='schoolDetail'){
-
+  if(a==='schoolDetail'||a==='manage'){
    openedSchool=id;
-
    page='dash';
-
    await load();
-
-   return;
-  }
-
-  if(a==='manage'){
-
-   openedSchool=id;
-
-   page='dash';
-
-   await load();
-
    return;
   }
 
   if(a==='backSchools'){
-
    openedSchool=null;
-
    sid=null;
-
    page='dash';
-
    await load();
-
    return;
   }
 
   if(a==='rename'){
-
    const name=prompt('Magaca cusub ee iskuulka:');
-
    if(!name?.trim())return;
 
    await set('schools/'+id+'/name',name.trim());
-
    await load();
-
    return;
   }
 
   // FINANCE
-
   if(a==='editFee'){
-
    const old=await get(`fees/${sid}/${id}`)||{};
 
    const total=prompt('Total fees:',old.total||0);
-
    if(total===null)return;
 
    const paid=prompt('Lacagta la bixiyey:',old.paid||0);
-
    if(paid===null)return;
 
-   if(
-    !Number.isFinite(+total)||
-    !Number.isFinite(+paid)||
-    +total<0||
-    +paid<0||
-    +paid>+total
-   )
+   if(!Number.isFinite(+total)||!Number.isFinite(+paid)||+total<0||+paid<0||+paid>+total)
     return alert('Geli lacag sax ah.');
 
-   await set(`fees/${sid}/${id}`,{
-    total:+total,
-    paid:+paid
-   });
-
+   await set(`fees/${sid}/${id}`,{total:+total,paid:+paid});
    await load();
-
    return;
   }
 
   // ATTENDANCE
-
   if(a==='mark'){
-
    const c=$('#course').value;
-
    const d=$('#attDate').value||selectedDate;
 
    await set(`att/${sid}/${id}/${d}_${c}`,k);
-
    await load();
-
    return;
   }
 
   // PEOPLE
-
   if(a==='removeMember'){
-
    if(!confirm('Ma ka saaraysaa qofkan?'))return;
 
    await remove(`members/${sid}/${id}`);
-
    await remove(`users/${id}`);
-
    await load();
-
    return;
   }
 
   // TIMETABLE
-
   if(a==='addTime'){
-
    const x={
     day:$('#tday').value,
     time:$('#ttime').value,
@@ -1689,59 +1176,40 @@ document.addEventListener('click',async e=>{
     room:$('#troom').value
    };
 
-   if(!x.time||!x.course)
-    return alert('Geli waqtiga iyo maaddada.');
+   if(!x.time||!x.course)return alert('Geli waqtiga iyo maaddada.');
 
    await push('table/'+sid,x);
-
    await load();
-
    return;
   }
 
   if(a==='deleteTime'){
-
    if(!confirm('Ma tirtiraysaa xiisaddan?'))return;
-
    await remove(`table/${sid}/${id}`);
-
    await load();
-
    return;
   }
 
   // NEWS
-
   if(a==='addNews'){
-
    const n=$('#newNews').value.trim();
-
    if(!n)return alert('Geli ogeysiiska.');
 
    await push('news/'+sid,n);
-
    await load();
-
    return;
   }
 
   if(a==='deleteNews'){
-
    if(!confirm('Ma tirtiraysaa ogeysiiska?'))return;
-
    await remove(`news/${sid}/${id}`);
-
    await load();
-
    return;
   }
 
  }catch(err){
-
   error(err);
-
  }
-
 });
 
 // =====================================
@@ -1749,42 +1217,27 @@ document.addEventListener('click',async e=>{
 // =====================================
 
 document.addEventListener('change',async e=>{
-
  const t=e.target;
 
  try{
-
   if(t.id==='profileFile'){
-
    await uploadPhoto(t.files[0]);
-
    return;
   }
 
   if(t.dataset.role){
-
-   await set(
-    `members/${sid}/${t.dataset.role}/role`,
-    t.value
-   );
-
+   await set(`members/${sid}/${t.dataset.role}/role`,t.value);
    await load();
-
    return;
   }
 
   if(t.id==='attDate'){
-
    selectedDate=t.value;
-
   }
 
  }catch(err){
-
   error(err);
-
  }
-
 });
 
 // =====================================
@@ -1792,21 +1245,13 @@ document.addEventListener('change',async e=>{
 // =====================================
 
 auth.onAuthStateChanged(async user=>{
-
  if(user){
-
   try{
-
    await load();
-
   }catch(e){
-
    error(e);
-
   }
-
  }else{
-
   openedSchool=null;
   sid=null;
   me=null;
@@ -1814,13 +1259,11 @@ auth.onAuthStateChanged(async user=>{
   page='dash';
 
   $('#out').innerHTML='';
+  $('#drawer').classList.remove('open');
 
   login();
-
  }
-
 });
-
 </script>
 </body>
 </html>
