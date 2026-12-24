@@ -9,6 +9,7 @@ button{background:#0a62d0;color:#fff;border:0;border-radius:10px;padding:10px 14
 .chart{display:flex;gap:8px;overflow-x:auto}.group{flex:1;min-width:95px;text-align:center}.bars{height:130px;display:flex;justify-content:center;align-items:flex-end;gap:4px;border-bottom:2px solid #dfe6f1}.col{width:28px;font-size:11px}.bar{min-height:2px;border-radius:6px 6px 0 0}.tag{color:#fff;border-radius:12px;padding:3px 8px;font-size:12px}
 
 .day{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:14px;border:1px solid #dfe6f1}.day h4{margin:0;padding:10px 14px;color:#fff;background:var(--c)}.today{box-shadow:0 0 0 3px var(--c)}.slot{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #eef2f8}.slot div{flex:1}.slot small{display:block;color:#5d6b85}.time{color:var(--c);min-width:52px}.d0{--c:#0a62d0}.d1{--c:#8b35d6}.d2{--c:#12998a}.d3{--c:#f58a0b}.d4{--c:#d6336c}.d5{--c:#16883f}.d6{--c:#5c6f8f}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}.stat{background:#fff;border:1px solid #dfe6f1;border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:22px}.schools{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.school{display:block;text-align:left;margin:0;background:#fff;color:#14203a;border-left:8px solid var(--c);border-radius:16px;padding:16px;box-shadow:0 3px 10px #0001}.school b,.school small,.school span{display:block;margin-bottom:4px}.track{height:12px;background:#eef2f8;border-radius:8px;margin:4px 0 10px;overflow:hidden}.track div{height:100%}
 </style></head><body><header><b>🎓 School Portal</b><span id="out"></span></header><main id="app">Sug...</main>
 <script>onerror=(m)=>{document.getElementById('app').textContent='Cillad: '+m}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -71,7 +72,9 @@ async function load(){
   let h=`${isSuper?'<button data-a="back">← Iskuullada</button>':''}<h2>Hello, ${esc(me.name)}</h2><p>${esc(school)} (${esc(sid)})${isSuper?'':' · '+esc(me.role)}</p>`;
   if(me.role=='pending')return show(h+'<div class="card">Codsigaaga weli waa la sugayaa.</div>');
   const news=timetable(await get('table/'+sid),me.role=='admin')+Object.entries(await get('news/'+sid)||{}).reverse().map(([nid,n])=>`<div class="card">📢 ${esc(n)}${me.role=='admin'?` <button class="A" data-a="delnews" data-id="${esc(nid)}">✕</button>`:''}</div>`).join('');
+  if(me.role=='staff')return show(h+news);
   if(me.role=='student'){
+    const f=await get(`fees/${sid}/${u.uid}`)||{};h+=`<div class="card"><h3>💰 Fees</h3>Wadarta: $${+f.total||0} · Bixiyay: $${+f.paid||0} · Haraa: $${(f.total||0)-(f.paid||0)}</div>`;
     const a=await get(`att/${sid}/${u.uid}`)||{};
     const rows=COURSES.map(c=>{const r=Object.entries(a).filter(([k])=>k.endsWith('_'+c)).map(x=>x[1]),t=Math.max(TOTAL,r.length);return[c,['P','L','A'].map(k=>Math.round(r.filter(x=>x==k).length/t*1000)/10)]});
     h+=`<div class="card"><h3>Attendance-kaaga</h3><div class="chart">${rows.map(([c,v])=>`<div class="group"><div class="bars">${['P','L','A'].map((k,i)=>`<div class="col">${v[i]}%<div class="bar ${k}" style="height:${v[i]}px"></div></div>`).join('')}</div><small>${c}</small></div>`).join('')}</div><p><span class="P tag">Joogay</span> <span class="L tag">Daahay</span> <span class="A tag">Maqnaa</span></p></div>`+rows.filter(([,v])=>v[2]>=25).map(([c,v])=>`<div class="card red"><b>${c}: ${v[2]}% maqnaansho. RECOURSE</b></div>`).join('');
@@ -79,7 +82,7 @@ async function load(){
   }
   const all=Object.entries(await get('members/'+sid)||{});
   if(me.role=='admin'){
-    h+=`<div class="card"><h3>Xubnaha iyo codsiyada</h3>${all.map(([id,m])=>`<p><b>${esc(m.name)}</b><br>${esc(m.email)}<select data-role="${id}" ${m.role=='admin'&&!isSuper?'disabled':''}>${['pending','student','teacher',...(isSuper||m.role=='admin'?['admin']:[])].map(r=>`<option ${m.role==r?'selected':''}>${r}</option>`)}</select>${m.role=='pending'?`<button data-a="reject" data-id="${id}">Diid</button>`:''}${isSuper?`<button class="A" data-a="kick" data-id="${id}">Ka saar</button>`:''}</p>`).join('')||'Weli cidna ma jirto.'}</div>
+    h+=`<div class="card"><h3>Xubnaha iyo codsiyada</h3>${all.map(([id,m])=>`<p><b>${esc(m.name)}</b><br>${esc(m.email)}<select data-role="${id}" ${m.role=='admin'&&!isSuper?'disabled':''}>${['pending','student','teacher','staff',...(isSuper||m.role=='admin'?['admin']:[])].map(r=>`<option ${m.role==r?'selected':''}>${r}</option>`)}</select>${m.role=='pending'?`<button data-a="reject" data-id="${id}">Diid</button>`:''}${m.role=='student'?`<button data-a="fee" data-id="${id}">💰 Fees</button>`:''}${isSuper?`<button class="A" data-a="kick" data-id="${id}">Ka saar</button>`:''}</p>`).join('')||'Weli cidna ma jirto.'}</div>
     <div class="card">${field('news','Ogeysiis cusub')}<button data-a="news">Dir</button></div>`;
   }
   const att=await get('att/'+sid)||{};
@@ -87,9 +90,23 @@ async function load(){
   ${all.filter(([,m])=>m.role=='student').map(([id,m])=>`<p><b>${esc(m.name)}</b><br>${[['P','Present'],['L','Late'],['A','Absent']].map(([k,l])=>`<button class="${k} ${att[id]?.[date+'_'+course]==k?'on':''}" data-a="mark" data-id="${id}" data-k="${k}">${l}</button>`).join('')}</p>`).join('')||'Arday ma jiro.'}</div>`;
   show(h+news);
 }
+let detail=null;
+const money=n=>'$'+n.toLocaleString();
+const box=(i,l,v)=>`<div class="stat"><span>${i}</span><b>${v}</b><small>${l}</small></div>`;
+const meter=(l,p,c)=>`<div>${l} ${p}%<div class="track"><div class="${c}" style="width:${Math.min(p,100)}%"></div></div></div>`;
 async function superView(){
-  const s=await get('schools')||{};
-  show(`<h2>Super Admin</h2><div class="card">${field('school','Magaca iskuulka cusub')}<button data-a="school">Abuur iskuul</button></div>${Object.entries(s).map(([id,x])=>`<div class="card"><b>${esc(x.name)}</b><p>School ID: <b>${esc(id)}</b></p><button data-a="open" data-id="${id}">Maamul</button><button data-a="rename" data-id="${esc(id)}">Beddel magaca</button><button class="A" data-a="delschool" data-id="${esc(id)}">Tirtir</button></div>`).join('')}`);
+  const [sc,mem,att,fee]=(await Promise.all(['schools','members','att','fees'].map(get))).map(x=>x||{});
+  const info=id=>{const m=Object.values(mem[id]||{}),n=r=>m.filter(x=>x.role==r).length,f=Object.values(fee[id]||{}),marks=Object.values(att[id]||{}).flatMap(Object.values);
+    return{student:n('student'),teacher:n('teacher'),staff:n('staff')+n('admin'),pending:n('pending'),total:f.reduce((t,x)=>t+(+x.total||0),0),paid:f.reduce((t,x)=>t+(+x.paid||0),0),marks}};
+  const pct=(a,b)=>b?Math.round(a/b*100):0,boxes=x=>`<div class="stats">${box('🎓','Arday',x.student)}${box('👨‍🏫','Macalimiin',x.teacher)}${box('👥','Staff',x.staff)}${box('⏳','Codsiyo',x.pending)}${box('💰','Fees',money(x.total))}${box('✅','La bixiyay',money(x.paid))}</div>`;
+  if(detail&&sc[detail]){const x=info(detail),id=esc(detail),p=k=>pct(x.marks.filter(v=>v==k).length,x.marks.length);
+    return show(`<button data-a="list">← Dhammaan iskuullada</button><h2>🏫 ${esc(sc[detail].name)}</h2><p>School ID: <b>${id}</b></p>${boxes(x)}
+    <div class="card"><h3>Attendance (all time)</h3>${x.marks.length?meter('Joogay',p('P'),'P')+meter('Daahay',p('L'),'L')+meter('Maqnaa',p('A'),'A'):'Weli lama qaadin.'}</div>
+    <div class="card"><h3>Fees</h3>${meter('La bixiyay',pct(x.paid,x.total),'P')}<p>Haraaga: <b>${money(x.total-x.paid)}</b></p></div>
+    <button data-a="open" data-id="${id}">Maamul</button><button data-a="rename" data-id="${id}">Beddel magaca</button><button class="A" data-a="delschool" data-id="${id}">Tirtir</button>`)}
+  const all=Object.keys(sc).map(id=>[id,info(id)]),sum=k=>all.reduce((t,[,x])=>t+x[k],0);
+  show(`<h2>Super Admin</h2><div class="stats">${box('🏫','Iskuullo',all.length)}</div>${boxes(Object.fromEntries(['student','teacher','staff','pending','total','paid'].map(k=>[k,sum(k)])))}
+  <div class="card">${field('school','Magaca iskuulka cusub')}<button data-a="school">Abuur iskuul</button></div><h3>Iskuullada</h3><div class="schools">${all.map(([id,x],i)=>`<button class="school d${i%7}" data-a="detail" data-id="${esc(id)}"><b>🏫 ${esc(sc[id].name)}</b><small>${esc(id)}</small><span>🎓 ${x.student} · 👨‍🏫 ${x.teacher} · 👥 ${x.staff}</span><span>💰 ${money(x.paid)} / ${money(x.total)}</span></button>`).join('')}</div>`);
 }
 const newId=()=>'SCH-'+[...crypto.getRandomValues(new Uint8Array(6))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 const val=id=>$('#'+id).value.trim();
@@ -110,14 +127,17 @@ document.addEventListener('click',async e=>{
     if(a=='again')await join(u.uid,u.email,val('name'),sid);
     if(a=='school'){if(!val('school'))return;await set('schools/'+newId(),{name:val('school')})}
     if(a=='open')open=id;
+    if(a=='detail')detail=id;
+    if(a=='list')detail=null;
+    if(a=='fee'){const old=await get(`fees/${sid}/${id}`)||{},t=prompt('Wadarta fees-ka ($)',old.total||0);if(t===null)return;const p=prompt('Inta la bixiyay ($)',old.paid||0);if(p===null)return;if(!(+t>=0&&+p>=0))return alert('Geli lambar sax ah');await set(`fees/${sid}/${id}`,{total:+t,paid:+p})}
     if(a=='back')open=null;
     if(a=='reject')await db.ref(`members/${sid}/${id}`).remove();
     if(a=='news'){if(!val('news'))return;await db.ref('news/'+sid).push(val('news'))}
     if(a=='addtime'){const x={day:val('tday'),time:val('ttime'),course:val('tcourse'),teacher:val('tteacher'),room:val('troom')};if(!x.time||!x.course)return alert('Geli waqtiga iyo maaddada');await db.ref('table/'+sid).push(x)}
     if(a=='deltime'){if(!confirm('Ma tirtirnaa xiisadan?'))return;await db.ref(`table/${sid}/${id}`).remove()}
     if(a=='rename'){const n=prompt('Magaca cusub ee iskuulka');if(!n?.trim())return;await set(`schools/${id}/name`,n.trim())}
-    if(a=='delschool'){if(!confirm('Tirtir iskuulka iyo DHAMMAAN xogtiisa?'))return;for(const uid of Object.keys(await get('members/'+id)||{}))await db.ref('users/'+uid).remove();for(const p of ['members','att','table','news','schools'])await db.ref(`${p}/${id}`).remove()}
-    if(a=='kick'){if(!confirm('Ma ka saarnaa qofkan?'))return;for(const p of [`att/${sid}/${id}`,`members/${sid}/${id}`,`users/${id}`])await db.ref(p).remove()}
+    if(a=='delschool'){if(!confirm('Tirtir iskuulka iyo DHAMMAAN xogtiisa?'))return;for(const uid of Object.keys(await get('members/'+id)||{}))await db.ref('users/'+uid).remove();for(const p of ['members','att','fees','table','news','schools'])await db.ref(`${p}/${id}`).remove()}
+    if(a=='kick'){if(!confirm('Ma ka saarnaa qofkan?'))return;for(const p of [`att/${sid}/${id}`,`fees/${sid}/${id}`,`members/${sid}/${id}`,`users/${id}`])await db.ref(p).remove()}
     if(a=='delnews'){if(!confirm('Ma tirtirnaa ogeysiiska?'))return;await db.ref(`news/${sid}/${id}`).remove()}
     if(a=='mark')await set(`att/${sid}/${id}/${date}_${course}`,k);
     await load();
