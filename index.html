@@ -53,7 +53,7 @@ nav button{flex:1;background:none;color:var(--mut);font-size:12px;border-radius:
 @media(min-width:850px){aside{transform:none;top:70px;border-radius:0;box-shadow:none}main{margin-left:260px;padding-bottom:20px}nav,.menu{display:none}}
 </style>
 </head>
-<body><div id="app"></div><div id="toast"></div><script>
+<body><div id="app"></div><div id="toast"></div><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -75,7 +75,37 @@ function seed(){
 let db,me=null,page='dash',sel={c:COURSES[0],d:day(0),range:30};
 try{db=JSON.parse(localStorage.school2)}catch(e){}
 db=db||seed();
-const save=()=>{try{localStorage.school2=JSON.stringify(db)}catch(e){toast('Lama kaydin karin')}};
+// ===== FIREBASE: halkan geli config-gaaga =====
+const firebaseConfig={apiKey:"",databaseURL:"",projectId:""};
+const LISTS=['users','att','tatt','classes','table','news','exams'];
+let ref=null,last={};
+const flat=()=>{const o={};LISTS.forEach(k=>db[k].forEach(x=>{const key=k=='att'?`${x.d}_${x.s}_${x.c}`:k=='tatt'?`${x.d}_${x.s}`:x.id;o[`${k}/${key}`]=JSON.stringify(x)}));
+  Object.entries(db.evals).forEach(([k,v])=>o['evals/'+k]=JSON.stringify(v));['total','limit','start'].forEach(k=>o[k]=JSON.stringify(db[k]));return o};
+function save(){
+  try{localStorage.dark=db.dark?'1':'';if(!ref)localStorage.school2=JSON.stringify(db)}catch(e){}
+  if(!ref)return;
+  const now=flat(),ch={};
+  for(const k in now)if(now[k]!==last[k])ch[k]=JSON.parse(now[k]);
+  for(const k in last)if(!(k in now))ch[k]=null;
+  last=now;
+  if(Object.keys(ch).length)ref.update(ch).catch(()=>toast('Lama diri karin: hubi Firebase rules'));
+}
+function connect(){
+  if(!firebaseConfig.databaseURL||!window.firebase)return toast('Firebase lama xirin: xogta taleefankan uun');
+  firebase.initializeApp(firebaseConfig);
+  const root=firebase.database().ref('school');let first=true;
+  root.on('value',snap=>{
+    const r=snap.val();ref=root;
+    if(!r){db=seed();db.att=[];db.tatt=[];last={};save();return}
+    LISTS.forEach(k=>db[k]=Object.values(r[k]||{}));
+    Object.assign(db,{evals:r.evals||{},total:r.total||24,limit:r.limit||25,start:r.start||day(100),dark:!!localStorage.dark});
+    last=flat();
+    if(me)me=db.users.find(u=>u.id==me.id)||null;
+    const typing=document.activeElement?.matches('input,textarea,select');
+    if(first||(me&&!typing))render();
+    first=false;
+  },()=>toast('Firebase ma oggolaan akhrinta'));
+}
 function toast(m){$('#toast').textContent=m;$('#toast').className='show';setTimeout(()=>$('#toast').className='',1800)}
 const students=()=>db.users.filter(u=>u.role=='student');
 const av=(u,b='')=>u.photo?`<img class="av ${b}" src="${esc(u.photo)}" alt="">`:`<span class="av ${b}">${esc(u.name[0])}</span>`;
@@ -84,7 +114,13 @@ function login(){
   document.body.className='';
   $('#app').innerHTML=`<div class="login"><div class="card">${HALL}<h2>Login</h2><p class="mut">School Portal</p><br>
   <label>Username<input id="u" autocomplete="username"></label><label>Password<input id="p" type="password"></label>
-  <button data-a="login">Login</button><br><br><small>Demo: super, admin, teacher, student. Password: 1234</small></div></div>`;
+  <button data-a="login">Login</button><br><br><button class="ghost" data-a="reg">Diiwaangelinta ardayga</button></div></div>`;
+}
+function register(){
+  $('#app').innerHTML=`<div class="login"><div class="card"><h2>Diiwaangelinta ardayga</h2><form data-k="reg">
+  <label>Magaca oo buuxa<input name="name" required></label><label>Class<select name="cls">${db.classes.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Taleefan<input name="phone" type="tel" required></label><label>Username<input name="user" required></label><label>Password<input name="pass" type="password" minlength="6" required></label>
+  <button>Isdiiwaangeli</button></form><br><button class="ghost" data-a="back">Ku noqo Login</button></div></div>`;
 }
 const MENU={
  super:['dash:Dashboard','users:Isticmaalayaal','take:Attendance','tatt:Macalimiin','classes:Classes','table:Timetable','news:Ogeysiis','exams:Exams','finance:Finance'],
@@ -130,7 +166,7 @@ function crud(k){
   const cols=FORMS[k].filter(f=>f!='pass'),cur=db[k].find(x=>x.id==edit)||{};
   const field=f=>f=='role'?`<select name="role">${(me.role=='super'?['student','teacher','admin','super']:['student','teacher']).map(r=>`<option ${cur.role==r?'selected':''}>${r}</option>`)}</select>`:f=='sid'?`<select name="sid">${students().map(s=>`<option value="${s.id}" ${cur.sid==s.id?'selected':''}>${esc(s.name)}</option>`)}</select>`:`<input name="${f}" value="${esc(cur[f])}">`;
   return`<h2>${k=='news'?'Ogeysiisyada':k}</h2>${canEdit(k)?`<form class="card" data-k="${k}">${FORMS[k].map(f=>`<label>${f=='sid'?'student':f}${field(f)}</label>`).join('')}<button>${edit?'Kaydi isbeddelka':'Ku dar'}</button></form>`:''}
-  <div class="card scroll"><table><tr>${cols.map(f=>`<th>${f=='sid'?'student':f}`).join('')}<th></tr>${list.map(x=>`<tr>${cols.map(f=>`<td>${esc(f=='sid'?db.users.find(u=>u.id==x.sid)?.name:x[f])}`).join('')}<td>${canEdit(k)?`<button class="ghost" data-a="edit" data-id="${x.id}">Beddel</button> <button class="del" data-a="del" data-k="${k}" data-id="${x.id}">Tirtir</button>`:''}`).join('')}</table></div>`;
+  <div class="card scroll"><table><tr>${cols.map(f=>`<th>${f=='sid'?'student':f}`).join('')}<th></tr>${list.map(x=>`<tr>${cols.map(f=>`<td>${esc(f=='sid'?db.users.find(u=>u.id==x.sid)?.name:x[f])}`).join('')}<td>${x.pending&&canEdit(k)?`<button data-a="ok" data-id="${x.id}">Oggolow</button> `:''}${canEdit(k)?`<button class="ghost" data-a="edit" data-id="${x.id}">Beddel</button> <button class="del" data-a="del" data-k="${k}" data-id="${x.id}">Tirtir</button>`:''}`).join('')}</table></div>`;
 }
 let tab=0;
 function profile(){
@@ -157,7 +193,10 @@ function render(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const{go,a,id,k,t}=b.dataset;
   if(go){page=go;edit=null}
-  else if(a=='login'){me=db.users.find(u=>u.user==$('#u').value.trim()&&u.pass==$('#p').value);if(!me)return toast('Username ama password khaldan');page='dash'}
+  else if(a=='login'){me=db.users.find(u=>u.user==$('#u').value.trim()&&u.pass==$('#p').value);if(!me)return toast('Username ama password khaldan');if(me.pending){me=null;return toast('Sug oggolaanshaha maamulka')}page='dash'}
+  else if(a=='reg')return register();
+  else if(a=='back'){}
+  else if(a=='ok'){delete db.users.find(u=>u.id==id).pending;save();toast('Waa la oggolaaday')}
   else if(a=='menu')return $('aside').classList.toggle('open');
   else if(a=='out')me=null;
   else if(a=='tab')tab=+id;
@@ -177,9 +216,13 @@ document.addEventListener('change',e=>{
   else return;
   render();
 });
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!me)$('[data-a=login]').click()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!me)$('[data-a=login]')?.click()});
 document.addEventListener('submit',e=>{
   e.preventDefault();const k=e.target.dataset.k,v=Object.fromEntries(new FormData(e.target));
+  if(k=='reg'){
+    v.user=v.user.trim();if(db.users.some(u=>u.user==v.user))return toast('Username-kan waa la qaatay');
+    db.users.push({...v,id:uid(),role:'student',pending:true,fees:0,paid:0});save();render();return toast('Waa la diray. Sug oggolaanshaha maamulka')
+  }
   if(k=='me'){if(!v.pass)delete v.pass;Object.assign(me,v)}
   else if(k=='sys')Object.assign(db,{total:+v.total||24,limit:+v.limit||25,start:v.start});
   else{
@@ -192,5 +235,6 @@ document.addEventListener('submit',e=>{
   save();toast('Waa la kaydiyay');render();
 });
 render();
+connect();
 </script></body>
 </html>
