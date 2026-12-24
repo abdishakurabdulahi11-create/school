@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="so">
 <head>
@@ -10,6 +9,12 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,system-ui,sans-serif;background:#f3f6fc;color:#18243a}
+
+/* LOGIN STATE */
+body.logged-out #profileMenuWrap,
+body.logged-out .menu-btn{
+ display:none!important;
+}
 
 header{
  background:linear-gradient(100deg,#00afe9,#0750c7);
@@ -377,8 +382,8 @@ button:disabled{opacity:.5}
 <header>
  <div class="brand">🎓 School Portal</div>
 
- <div class="profile-menu-wrap">
-  <button class="profile-trigger" data-a="profileMenu">
+ <div class="profile-menu-wrap" id="profileMenuWrap">
+  <button class="profile-trigger" data-a="profileMenu" type="button">
    <div id="headerAvatar" class="small-avatar">U</div>
 
    <div class="identity-text">
@@ -388,13 +393,13 @@ button:disabled{opacity:.5}
   </button>
 
   <div class="profile-dropdown" id="profileDropdown">
-   <button data-a="profile">👤 Profile</button>
-   <button data-a="password">🔐 Change Password</button>
-   <button class="logout-option" data-a="logout">🚪 Logout</button>
+   <button type="button" data-a="profile">👤 Profile</button>
+   <button type="button" data-a="password">🔐 Change Password</button>
+   <button type="button" class="logout-option" data-a="logout">🚪 Logout</button>
   </div>
  </div>
 
- <button class="menu-btn" data-a="drawer">☰</button>
+ <button class="menu-btn" data-a="drawer" type="button">☰</button>
 </header>
 
 <nav id="drawer">
@@ -410,10 +415,6 @@ button:disabled{opacity:.5}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script>
-// =====================================
-// FIREBASE CONFIGURATION
-// =====================================
-
 const firebaseConfig={
  apiKey:"AIzaSyDmr2YsU4xz9DgZnHm2HdNL6p-F-iPi6xk",
  authDomain:"school-management-system-5bdd0.firebaseapp.com",
@@ -440,7 +441,6 @@ let course='Calculus';
 let selectedDate=new Date().toLocaleDateString('en-CA');
 
 const COURSES=['Calculus','Algebra','Statistics'];
-
 const DAYS=['Sabti','Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce'];
 
 const roles={
@@ -474,9 +474,7 @@ function field(id,label,type='text'){
  return `<label>${label}<input id="${id}" type="${type}"></label>`;
 }
 
-// =====================================
-// FIREBASE DATABASE
-// =====================================
+// DATABASE
 
 async function rest(path,method='GET',body){
  const u=auth.currentUser;
@@ -517,15 +515,19 @@ function error(e){
  `);
 }
 
-// =====================================
 // LOGIN / REGISTRATION
-// =====================================
 
 function login(){
- $('#headerAvatar').textContent='S';
+ document.body.classList.add('logged-out');
+
+ $('#headerAvatar').outerHTML=
+ '<div id="headerAvatar" class="small-avatar">S</div>';
+
  $('#headerName').textContent='School Portal';
  $('#headerRole').textContent='Login';
+
  $('#profileDropdown').classList.remove('open');
+ $('#drawer').classList.remove('open');
 
  show(`
  <div class="card">
@@ -570,13 +572,13 @@ async function register(){
  alert('Codsigaaga waa la diray. Admin ayaa ansixinaya.');
 }
 
-// =====================================
 // HEADER
-// =====================================
 
 async function updateHeader(){
  const u=auth.currentUser;
  if(!u||!me)return;
+
+ document.body.classList.remove('logged-out');
 
  const p=await get('profiles/'+u.uid)||{};
 
@@ -588,6 +590,7 @@ async function updateHeader(){
  if(p.photoURL){
   avatar.outerHTML=`
    <img id="headerAvatar"
+        class="small-avatar"
         src="${esc(p.photoURL)}"
         alt="Profile">
   `;
@@ -603,9 +606,7 @@ async function updateHeader(){
  $('#headerRole').textContent=role;
 }
 
-// =====================================
 // NAVIGATION
-// =====================================
 
 function navigation(){
  const available=isSuper?menus:menus.filter(x=>{
@@ -623,9 +624,7 @@ function navigation(){
  `).join('');
 }
 
-// =====================================
 // PROFILE PAGE
-// =====================================
 
 async function profilePage(){
  const u=auth.currentUser;
@@ -672,9 +671,7 @@ async function profilePage(){
  `);
 }
 
-// =====================================
-// PROFILE PHOTO - DATABASE STORAGE
-// =====================================
+// PROFILE PHOTO
 
 async function compressImage(file){
  return new Promise((resolve,reject)=>{
@@ -751,9 +748,7 @@ async function uploadPhoto(file){
  await load();
 }
 
-// =====================================
 // ATTENDANCE STATISTICS
-// =====================================
 
 function meter(label,value){
  return `
@@ -786,9 +781,7 @@ function attendanceStats(data){
  `;
 }
 
-// =====================================
 // SUPER ADMIN DASHBOARD
-// =====================================
 
 async function superView(){
  const [schools,members,attendance,fees]=await Promise.all([
@@ -918,9 +911,7 @@ async function superView(){
  `);
 }
 
-// =====================================
 // TIMETABLE
-// =====================================
 
 function timetable(data,admin){
  const rows=Object.entries(data||{});
@@ -964,9 +955,7 @@ function timetable(data,admin){
  return html;
 }
 
-// =====================================
-// SCHOOL USER DASHBOARD
-// =====================================
+// SCHOOL DASHBOARD
 
 async function schoolView(){
  const u=auth.currentUser;
@@ -1081,7 +1070,6 @@ async function schoolView(){
   `).join('')||'<div class="card">Ogeysiis ma jiro.</div>'}`;
  }
 
- // PEOPLE
  if(page==='people'&&admin){
   html=`
   <h2>Dadka iskuulka</h2>
@@ -1101,7 +1089,6 @@ async function schoolView(){
   </div>`;
  }
 
- // ATTENDANCE
  if(page==='att'){
   if(student){
    html=`
@@ -1130,7 +1117,6 @@ async function schoolView(){
   }
  }
 
- // FINANCE
  if(page==='finance'){
   if(student){
    html=`
@@ -1155,10 +1141,8 @@ async function schoolView(){
   }
  }
 
- // TIMETABLE
  if(page==='table')html=timetable(tt,admin);
 
- // NEWS
  if(page==='news'){
   html='<h2>Ogeysiisyada</h2>';
 
@@ -1186,9 +1170,7 @@ async function schoolView(){
  show(html);
 }
 
-// =====================================
 // LOAD APPLICATION
-// =====================================
 
 async function load(){
  const u=auth.currentUser;
@@ -1272,9 +1254,7 @@ async function load(){
  }
 }
 
-// =====================================
 // BUTTON ACTIONS
-// =====================================
 
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');
@@ -1285,7 +1265,6 @@ document.addEventListener('click',async e=>{
  const k=b.dataset.k;
  const u=auth.currentUser;
 
- // PROFILE DROPDOWN
  if(a==='profileMenu'){
   if(!u)return;
   e.stopPropagation();
@@ -1315,7 +1294,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // LOGOUT
   if(a==='logout'){
    if(!confirm('Ma hubtaa inaad ka baxdo account-ka?'))return;
 
@@ -1329,7 +1307,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // CHANGE PASSWORD
   if(a==='password'){
    $('#profileDropdown')?.classList.remove('open');
 
@@ -1340,13 +1317,11 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // DRAWER
   if(a==='drawer'){
    $('#drawer').classList.toggle('open');
    return;
   }
 
-  // PROFILE
   if(a==='profile'){
    $('#profileDropdown')?.classList.remove('open');
    page='profile';
@@ -1355,7 +1330,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // DASHBOARD
   if(a==='dash'){
    page='dash';
    openedSchool=null;
@@ -1364,7 +1338,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // PAGE NAVIGATION
   if(a==='page'){
    page=id;
    $('#drawer').classList.remove('open');
@@ -1372,13 +1345,11 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // REFRESH
   if(a==='reload'){
    await load();
    return;
   }
 
-  // SUPER ADMIN CREATE SCHOOL
   if(a==='createSchool'){
    const name=$('#schoolName').value.trim();
    if(!name)return alert('Geli magaca iskuulka.');
@@ -1400,7 +1371,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // SCHOOL DETAIL
   if(a==='schoolDetail'||a==='manage'){
    openedSchool=id;
    page='dash';
@@ -1425,7 +1395,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // FINANCE
   if(a==='editFee'){
    const old=await get(`fees/${sid}/${id}`)||{};
 
@@ -1443,7 +1412,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // ATTENDANCE
   if(a==='mark'){
    const c=$('#course').value;
    const d=$('#attDate').value||selectedDate;
@@ -1453,7 +1421,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // PEOPLE
   if(a==='removeMember'){
    if(!confirm('Ma ka saaraysaa qofkan?'))return;
 
@@ -1463,7 +1430,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // TIMETABLE
   if(a==='addTime'){
    const x={
     day:$('#tday').value,
@@ -1487,7 +1453,6 @@ document.addEventListener('click',async e=>{
    return;
   }
 
-  // NEWS
   if(a==='addNews'){
    const n=$('#newNews').value.trim();
    if(!n)return alert('Geli ogeysiiska.');
@@ -1509,19 +1474,15 @@ document.addEventListener('click',async e=>{
  }
 });
 
-// =====================================
-// CLOSE PROFILE MENU WHEN CLICKING OUTSIDE
-// =====================================
+// CLOSE DROPDOWN WHEN CLICKING OUTSIDE
 
 document.addEventListener('click',e=>{
- if(!e.target.closest('.profile-menu-wrap')){
+ if(!e.target.closest('#profileMenuWrap')){
   $('#profileDropdown')?.classList.remove('open');
  }
 });
 
-// =====================================
 // CHANGE EVENTS
-// =====================================
 
 document.addEventListener('change',async e=>{
  const t=e.target;
@@ -1547,9 +1508,7 @@ document.addEventListener('change',async e=>{
  }
 });
 
-// =====================================
 // AUTH STATE
-// =====================================
 
 auth.onAuthStateChanged(async user=>{
  if(user){
@@ -1565,9 +1524,14 @@ auth.onAuthStateChanged(async user=>{
   isSuper=false;
   page='dash';
 
-  $('#headerAvatar').textContent='S';
+  document.body.classList.add('logged-out');
+
+  $('#headerAvatar').outerHTML=
+   '<div id="headerAvatar" class="small-avatar">S</div>';
+
   $('#headerName').textContent='School Portal';
   $('#headerRole').textContent='Login';
+
   $('#profileDropdown').classList.remove('open');
   $('#drawer').classList.remove('open');
 
