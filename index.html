@@ -1,1655 +1,196 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="so">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#4d35a8">
-<title>School Management System</title>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a62d0">
+<title>School Portal</title>
 <style>
-:root{
---purple:#5035ad;--purple2:#7658d7;--ink:#20243a;
---muted:#7b8196;--bg:#f4f6fb;--line:#e8eaf2;
---white:#fff;--green:#159b68;--red:#d94c59;
---orange:#ed9a25;--blue:#2786dc
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
-button,input,select,textarea{font:inherit}
-button{border:0;border-radius:10px;padding:10px 14px;background:#eeebfa;color:#48329b;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:var(--purple);color:white}
-.dangerBtn{background:#fff0f1;color:#bd3341}
-.small{padding:7px 10px;font-size:12px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dfe2ed;border-radius:10px;background:white;margin:6px 0 13px;color:var(--ink)}
-label{display:block;font-weight:650;font-size:13px;color:#535a70}
-.error{color:#c12e43;min-height:20px;font-size:13px}
-.hint,.muted{color:var(--muted);font-size:12px;line-height:1.6}
-
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#36217f,#7254d2)}
-.loginCard{width:min(940px,100%);display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #160b473d}
-.loginArt{padding:42px;color:white;background:linear-gradient(145deg,#06b8e8,#2451c5);display:flex;flex-direction:column;justify-content:center;min-height:450px}
-.loginArt .schoolIcon{font-size:65px}
-.loginArt h1{font-size:34px;margin:15px 0 5px}
-.loginForm{padding:42px}
-.loginForm h2{font-size:29px;margin:0}
-.loginForm .submit{width:100%;padding:14px;background:#08b8df;color:white;margin-top:8px;font-size:17px}
-
-#app{display:none}
-.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#4930a3;color:white;padding:20px 14px;overflow:auto;z-index:5}
-.brand{display:flex;gap:10px;align-items:center;padding:6px 10px 22px;font-weight:800;font-size:18px}
-.brandMark{width:36px;height:36px;border-radius:12px;background:white;color:#4b32a3;display:grid;place-items:center}
-.navGroup{font-size:10px;letter-spacing:1.6px;color:#c7bdf0;padding:18px 12px 7px;font-weight:800}
-.navBtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#eee9ff;padding:12px;border-radius:11px;margin:3px 0}
-.navBtn.active,.navBtn:hover{background:white;color:#4930a3}
-.main{margin-left:245px;min-height:100vh;padding:0 25px 35px}
-.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.topTitle{font-size:20px;font-weight:800}
-.profileTop{display:flex;align-items:center;gap:10px;background:white;padding:7px 12px;border-radius:14px;cursor:pointer}
-.avatar{width:38px;height:38px;border-radius:50%;background:#e7e1ff;color:#4b32a3;display:grid;place-items:center;font-weight:800}
-.profileTop small{display:block;color:var(--muted);font-size:11px}
-.mobileMenu{display:none}
-.quickWrap{position:relative}
-.quickBtn{width:36px;height:36px;padding:0;border-radius:50%;background:white}
-.quickMenu{display:none;position:absolute;top:44px;left:0;width:190px;padding:7px;background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 30px #17213a22;z-index:15}
-.quickMenu.open{display:flex;flex-direction:column;gap:4px}
-.quickMenu button{width:100%;text-align:left;background:transparent;color:var(--ink);padding:11px}
-
-.welcome{background:linear-gradient(110deg,#4d32ad,#8062df);color:white;border-radius:18px;padding:22px 25px;display:flex;justify-content:space-between;align-items:center}
-.welcome h2{margin:0 0 7px;font-size:23px}
-.welcome p{margin:0;color:#e7e0ff}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:17px 0}
-.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;min-height:110px}
-.statTop{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700}
-.statIcon{width:38px;height:38px;border-radius:12px;background:#eeeaff;display:grid;place-items:center}
-.stat strong{display:block;font-size:27px;margin-top:12px}
-.contentGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:15px}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;min-width:0}
-.panelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.panel h3{margin:0;font-size:16px}
-.chartWrap{height:230px;position:relative}
-.chartWrap canvas{width:100%;height:100%}
-.tableWrap{overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eff0f5;white-space:nowrap}
-th{color:#7b8196;font-size:11px;text-transform:uppercase}
-td{color:#34394f}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800}
-.present,.activePill{background:#e2f8ef;color:#11865a}
-.late{background:#fff2d9;color:#b8750d}
-.absent,.blocked{background:#ffe7e9;color:#c53645}
-.actionRow{display:flex;gap:7px;flex-wrap:wrap}
-.attBtn.sel{outline:2px solid #4930a3}
-.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
-.formGrid .full{grid-column:1/-1}
-.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
-.tab{background:#f0eff7;color:#565d72}
-.tab.active{background:#4f36ad;color:white}
-.profileHero{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;background:#f0f5ff;border:1px solid var(--line);border-radius:18px;padding:22px}
-.bigAvatar{width:85px;height:85px;border-radius:50%;background:#e7e1ff;display:grid;place-items:center;font-size:35px;color:#5035ad}
-.infoCards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
-.infoCard{background:#f2f7ff;border-radius:14px;padding:16px}
-.infoCard b{display:block;font-size:19px;margin-top:8px}
-#modal{display:none;position:fixed;inset:0;background:#14132988;z-index:20;place-items:center;padding:15px}
-#modal .modalBox{width:min(600px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:22px}
-.modalHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-#toast{position:fixed;bottom:20px;right:20px;background:#25213e;color:white;padding:12px 17px;border-radius:12px;display:none;z-index:40;max-width:90vw}
-.dark{--ink:#eef0fa;--muted:#a9aec2;--bg:#151827;--line:#30354a}
-.dark .panel,.dark .stat,.dark .profileTop,.dark .quickBtn,.dark .quickMenu{background:#20253a;color:#eef0fa;border-color:#343950}
-.dark input,.dark select,.dark textarea{background:#252b41;color:#eef0fa;border-color:#3a415a}
-.dark td,.dark th{color:#dce0ef}
-.dark .quickMenu button{color:#eef0fa}
-@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.contentGrid{grid-template-columns:1fr}}
-@media(max-width:760px){
-.sidebar{width:260px;transform:translateX(-105%);transition:.25s}
-.sidebar.open{transform:translateX(0)}
-.main{margin:0;padding:0 13px 25px}
-.mobileMenu{display:inline-block}
-.topbar{height:65px}
-.topTitle{font-size:17px}
-.welcome{padding:18px}
-.profileTop .who{display:none}
-.profileHero{padding:15px}
-.infoCards{grid-template-columns:1fr}
-.loginCard{grid-template-columns:1fr}
-.loginArt{min-height:180px;padding:25px}
-.loginArt h1{font-size:25px}
-.loginForm{padding:26px}
-.formGrid{grid-template-columns:1fr}
-.formGrid .full{grid-column:auto}
-}
+:root{--bg:#f5f8fd;--card:#fff;--ink:#14203a;--mut:#5d6b85;--line:#dfe6f1;--blue:#0a62d0;--sky:#00b8f0;--ok:#16883f;--late:#e08a00;--bad:#d32f2f}
+body.dark{--bg:#0e1525;--card:#18223a;--ink:#eef2fa;--mut:#9fadc8;--line:#2b3856}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:#fff;font-weight:600}
+button.ghost{background:var(--line);color:var(--ink)}button.del{background:var(--bad)}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:6px 0 12px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .card{width:100%;max-width:420px;padding:28px;text-align:center}
+.login label{display:block;text-align:left}.login button{width:100%;padding:15px;background:var(--sky)}
+.hall{width:100%;border-radius:12px;margin-bottom:14px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(90deg,var(--sky),#0250c8);color:#fff}
+header button{background:none;font-size:22px;padding:4px 8px}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;color:var(--blue);display:inline-grid;place-items:center;font-weight:800}
+.av.big{width:92px;height:92px;font-size:32px;border:3px solid var(--line)}
+header .av{border:2px solid #fff}
+aside{position:fixed;top:0;bottom:0;left:0;width:260px;background:var(--card);padding:16px;overflow:auto;transform:translateX(-105%);transition:.25s;z-index:9;border-radius:0 24px 24px 0;box-shadow:0 0 30px #0003}
+aside.open{transform:none}
+aside button{display:block;width:100%;text-align:left;background:none;color:var(--ink);padding:14px}
+aside button.on{background:var(--line);color:var(--blue)}
+main{padding:16px 16px 90px;max-width:1000px;margin:auto}
+h2{margin:6px 0 14px}h3{margin-bottom:10px}small,.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0;text-align:center}
+.tile{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:18px}
+.tile i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:14px;font-style:normal;font-size:28px;background:var(--c)}
+.num{font-size:28px;font-weight:800}
+.chart{display:flex;gap:10px;overflow-x:auto;padding-top:6px}
+.group{flex:1;min-width:92px;text-align:center}
+.bars{height:160px;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:2px solid var(--line)}
+.bar{width:26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;font-size:11px}
+.bar b{display:block;border-radius:6px 6px 0 0;min-height:2px}
+.P{background:var(--ok)}.L{background:var(--late)}.A{background:var(--bad)}
+.red{border-color:var(--bad);color:var(--bad)}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;color:#fff;font-size:12px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.att button{background:var(--line);color:var(--ink);padding:8px 12px}.att button.on{color:#fff}
+.att .on.P{background:var(--ok)}.att .on.L{background:var(--late)}.att .on.A{background:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:4}
+nav button{flex:1;background:none;color:var(--mut);font-size:12px;border-radius:0}nav button.on{color:var(--blue)}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#14203a;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+@media(min-width:850px){aside{transform:none;top:70px;border-radius:0;box-shadow:none}main{margin-left:260px;padding-bottom:20px}nav,.menu{display:none}}
 </style>
 </head>
-
-<body>
-
-<section id="login">
-<div class="loginCard">
-<div class="loginArt">
-<div class="schoolIcon">🏫</div>
-<h1>School Management</h1>
-<p>One connected place for students, teachers and school administration.</p>
-</div>
-
-<form class="loginForm" id="lf">
-<h2>Welcome back</h2>
-<p class="hint">Sign in to continue to your school portal.</p>
-
-<label>Email address
-<input id="email" type="email" autocomplete="username" required>
-</label>
-
-<label>Password
-<input id="pw" type="password" autocomplete="current-password" required>
-</label>
-
-<label style="font-weight:400">
-<input id="see" type="checkbox" style="width:auto"> Show password
-</label>
-
-<button type="button" id="forgot">Forgot password?</button>
-<button class="submit">Login</button>
-<button type="button" id="reg" style="width:100%;margin-top:9px">Student registration</button>
-<p id="err" class="error" role="alert"></p>
-</form>
-</div>
-</section>
-
-<section id="app">
-<aside class="sidebar" id="sidebar">
-<div class="brand"><span class="brandMark">S</span> School Portal</div>
-<div id="nav"></div>
-</aside>
-
-<main class="main">
-<header class="topbar">
-<div style="display:flex;align-items:center;gap:10px">
-<div class="quickWrap">
-<button class="quickBtn" id="quickToggle">⋮</button>
-<div class="quickMenu" id="quickMenu">
-<button id="quickPassword">🔒 Password</button>
-<button id="quickTheme">🌙 Light / Dark Mode</button>
-<button id="quickLogout">↪ Logout</button>
-</div>
-</div>
-<button class="mobileMenu" id="menu">☰</button>
-<div class="topTitle" id="topTitle">Dashboard</div>
-</div>
-
-<div class="profileTop" id="profileShortcut">
-<div class="avatar" id="topAvatar">U</div>
-<div class="who"><b id="topName">User</b><small id="topRole">Role</small></div>
-<span>⌄</span>
-</div>
-</header>
-<div id="view"></div>
-</main>
-</section>
-
-<div id="modal"><form class="modalBox" id="mf"></form></div>
-<div id="toast"></div>
-
-<script type="module">
-
-// ======================================
-// FIREBASE INITIALIZATION
-// ======================================
-
-const F="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-
-const [{initializeApp},A,S]=await Promise.all(
-["app","auth","firestore"].map(n=>import(F+n+".js"))
-);
-
-const firebaseConfig={
-apiKey:"AIzaSyDmr2YsU4xz9DgZnHm2HdNL6p-F-iPi6xk",
-authDomain:"school-management-system-5bdd0.firebaseapp.com",
-projectId:"school-management-system-5bdd0",
-storageBucket:"school-management-system-5bdd0.firebasestorage.app",
-messagingSenderId:"9371185701",
-appId:"1:9371185701:web:ea6542d0a4d8b56baf05cc"
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=A.getAuth(app);
-const db=S.getFirestore(app);
-
-const secondApp=initializeApp(firebaseConfig,"secondary-auth");
-const second=A.initializeAuth(secondApp,{
-persistence:A.inMemoryPersistence
-});
-
-const $=id=>document.getElementById(id);
-
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-
-const roles={
-superadmin:"Super Admin",
-admin:"School Administrator",
-teacher:"Teacher",
-staff:"School Staff",
-student:"Student"
-};
-
-const schema={
-schools:"name plan status paymentStatus expiresAt manualOverride lastPaymentAmount",
-users:"name email role schoolId studentId parentName phone parentPhone active",
-students:"name email gender faculty department batch className phone",
-teachers:"name email subject phone",
-staff:"name position phone",
-faculties:"name code",
-departments:"name faculty",
-batches:"name faculty academicYear",
-classes:"name code faculty department batch semester teacher",
-timetable:"day time course className teacher",
-attendance:"studentId date course status",
-results:"studentId course semester examType marks grade",
-fees:"studentId amount date method",
-library:"book studentId due state",
-transport:"vehicle driver route phone",
-announcements:"title message date"
-};
-
-const schoolPages=Object.keys(schema).filter(
-x=>!["schools","users"].includes(x)
-);
-
-const pages={
-superadmin:["schools","users",...schoolPages],
-admin:schoolPages,
-teacher:["students","classes","timetable","attendance","results","announcements"],
-staff:["students","fees","library","transport","announcements"],
-student:["results","attendance","fees","timetable","announcements"]
-};
-
-const write={
-superadmin:["schools","users",...schoolPages],
-admin:schoolPages,
-teacher:["attendance","results"],
-staff:["fees","library","transport"],
-student:[]
-};
-
-const icons={
-dashboard:"▦",reports:"▥",schools:"🏫",users:"♙",
-students:"🎓",teachers:"👩‍🏫",staff:"♧",
-attendance:"✓",results:"▤",fees:"💳",
-timetable:"▦",announcements:"▣",profile:"◉",
-settings:"⚙",subscriptions:"◇",classes:"▤",
-library:"📚",transport:"🚌",faculties:"▦",
-departments:"▦",batches:"▦"
-};
-
-const label=k=>k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g," $&");
-
-let me=null,data={},page="dashboard",attendanceDraft={};
-
-function toast(m){
-$("toast").textContent=m;
-$("toast").style.display="block";
-setTimeout(()=>$("toast").style.display="none",3000);
+<body><div id="app"></div><div id="toast"></div><script>
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const COURSES=['Calculus','Algebra','Statistics'];
+function seed(){
+  const u=(id,role,name,pass,x={})=>({id,role,name,user:id,pass,...x});
+  const users=[u('super','super','Super Admin','1234'),u('admin','admin','Amina Yusuf','1234'),u('teacher','teacher','Maxamed Cali','1234'),
+    u('student','student','Axmed Nuur','1234',{cls:'B6 Math',fees:1000,paid:900}),u('s2','student','Hodan Faarax','1234',{cls:'B6 Math',fees:1000,paid:1000}),u('s3','student','Cali Warsame','1234',{cls:'B6 Math',fees:1000,paid:500})];
+  const att=[],tatt=[];
+  users.filter(x=>x.role=='student').forEach((s,i)=>COURSES.forEach((c,j)=>{for(let w=0;w<60;w++){const r=(w*7+i*3+j*5)%17;
+    att.push({d:day(w*7+j+1),s:s.id,c,st:(r<2||(i==0&&j==1&&w<13&&w%2==0))?'A':r<4?'L':'P'})}}));
+  for(let i=1;i<20;i++)tatt.push({d:day(i),s:'teacher',st:i%9?'P':'A'});
+  return{users,att,tatt,total:24,limit:25,start:day(100),dark:false,
+    classes:[{id:'c1',name:'B6 Math',room:'Hall 2'}],
+    table:COURSES.map((c,i)=>({id:'t'+i,day:['Sabti','Axad','Isniin'][i],time:'08:00',course:c,cls:'B6 Math',teacher:'Maxamed Cali'})),
+    news:[{id:'n1',title:'Imtixaanka',text:'Imtixaanka wuxuu bilaabmayaa bisha dambe.',d:day(1)}],
+    exams:[{id:'e1',sid:'student',course:'Calculus',score:82}],evals:{}}
 }
-
-async function docData(c,id){
-const s=await S.getDoc(S.doc(db,c,id));
-return s.exists()?s.data():null;
+let db,me=null,page='dash',sel={c:COURSES[0],d:day(0),range:30};
+try{db=JSON.parse(localStorage.school2)}catch(e){}
+db=db||seed();
+const save=()=>{try{localStorage.school2=JSON.stringify(db)}catch(e){toast('Lama kaydin karin')}};
+function toast(m){$('#toast').textContent=m;$('#toast').className='show';setTimeout(()=>$('#toast').className='',1800)}
+const students=()=>db.users.filter(u=>u.role=='student');
+const av=(u,b='')=>u.photo?`<img class="av ${b}" src="${esc(u.photo)}" alt="">`:`<span class="av ${b}">${esc(u.name[0])}</span>`;
+const HALL=`<svg class="hall" viewBox="0 0 320 150" role="img" aria-label="Hoolka waxbarashada"><rect width="320" height="150" fill="#d9f1fc"/><path d="M50 55L160 12l110 43z" fill="#0a62d0"/><rect x="60" y="55" width="200" height="75" fill="#fff"/>${[75,110,195,230].map(x=>`<rect x="${x}" y="65" width="15" height="65" fill="#9cc7ee"/>`).join('')}<path d="M142 130V92a18 18 0 0136 0v38z" fill="#14203a"/><circle cx="160" cy="40" r="8" fill="#ffd34d"/><rect y="130" width="320" height="20" fill="#6fae6a"/></svg>`;
+function login(){
+  document.body.className='';
+  $('#app').innerHTML=`<div class="login"><div class="card">${HALL}<h2>Login</h2><p class="mut">School Portal</p><br>
+  <label>Username<input id="u" autocomplete="username"></label><label>Password<input id="p" type="password"></label>
+  <button data-a="login">Login</button><br><br><small>Demo: super, admin, teacher, student. Password: 1234</small></div></div>`;
 }
-
-function schoolIsActive(s){
-if(!s||s.status!=="active")return false;
-if(s.manualOverride===true||!s.expiresAt)return true;
-const d=s.expiresAt.toDate?s.expiresAt.toDate():new Date(s.expiresAt);
-return Date.now()<d.getTime();
+const MENU={
+ super:['dash:Dashboard','users:Isticmaalayaal','take:Attendance','tatt:Macalimiin','classes:Classes','table:Timetable','news:Ogeysiis','exams:Exams','finance:Finance'],
+ admin:['dash:Dashboard','users:Dadka','tatt:Macalimiin','classes:Classes','table:Timetable','news:Ogeysiis','exams:Exams','finance:Finance'],
+ teacher:['dash:Dashboard','take:Attendance','table:Timetable','news:Ogeysiis'],
+ student:['dash:Dashboard','mine:Attendance','table:Timetable','exams:Exams','finance:Finance','eval:Course Evaluation','news:Ogeysiis']};
+const count=(a,st)=>a.filter(x=>x.st==st).length;
+const pc=(n,t)=>t?Math.round(n/t*1000)/10:0;
+const chart=groups=>`<div class="chart">${groups.map(([name,v])=>`<div class="group"><div class="bars">${['P','L','A'].map((k,i)=>`<div class="bar">${v[i]}%<b class="${k}" style="height:${v[i]*.85}%"></b></div>`).join('')}</div><small>${esc(name)}</small></div>`).join('')}</div><p><span class="tag P">Present</span> <span class="tag L">Late</span> <span class="tag A">Absent</span></p>`;
+const split=a=>['P','L','A'].map(k=>pc(count(a,k),a.length));
+function mine(){
+  const rows=COURSES.map(c=>{const a=db.att.filter(x=>x.s==me.id&&x.c==c&&x.d>=db.start),t=Math.max(db.total,a.length);return{c,a,v:['P','L','A'].map(k=>pc(count(a,k),t))}});
+  return`<div class="card"><h3>Attendance-kaaga</h3>${chart(rows.map(r=>[r.c,r.v]))}<small>Semester-ka: ${db.total} xiiso maaddo kasta. Hal maqnaansho = ${pc(1,db.total)}%.</small></div>
+  ${rows.map(r=>`<div class="card ${r.v[2]>=db.limit?'red':''}"><b>${r.c}</b><br>Joogay ${count(r.a,'P')}, daahay ${count(r.a,'L')}, maqnaa ${count(r.a,'A')} (${r.v[2]}%)${r.v[2]>=db.limit?'<br><b>Waxaad u fadhiisanaysaa RECOURSE maaddadan.</b>':''}</div>`).join('')}`;
 }
-
-function dateVal(v){
-if(!v)return "";
-const d=v.toDate?v.toDate():new Date(v);
-return isNaN(d)?"":d.toLocaleDateString();
+const tile=(p,i,t,c)=>`<button class="tile" data-go="${p}" style="--c:${c}"><i>${i}</i>${t}</button>`;
+const stat=(t,n,cls='')=>`<div class="card ${cls}">${t}<div class="num">${n}</div></div>`;
+const news=()=>db.news.slice().reverse().map(n=>`<div class="card"><b>📢 ${esc(n.title)}</b><p>${esc(n.text)}</p><small>${n.d}</small></div>`).join('');
+function dash(){
+  const hello=`<h2>Hello, ${esc(me.name)}${me.role=='super'?'':`<br><small>${{admin:'School Admin',teacher:'Teacher',student:'Student'}[me.role]}</small>`}</h2>`;
+  if(me.role=='student')return hello+`<div class="grid">${tile('exams','📄','Exams','#8b35d6')}${tile('finance','💰','Finance','#19a35b')}${tile('mine','✅','Attendance','#f58a0b')}${tile('table','🕒','Schedule','#1688e8')}${tile('eval','📋','Evaluation','#12998a')}</div><div class="grid">${stat('Total Fees','$'+esc(me.fees||0))}${stat('Paid','$'+esc(me.paid||0))}</div>`+mine()+news();
+  if(me.role=='teacher'){const a=db.att.filter(x=>x.d>=db.start);return hello+`<div class="grid">${stat('Ardayda',students().length)}${stat('Maaddooyin',COURSES.length)}</div><div class="card"><h3>Attendance-ka maaddooyinka</h3>${chart(COURSES.map(c=>[c,split(a.filter(x=>x.c==c))]))}</div>`+news()}
+  const ids=students().map(s=>s.id),all=db.att.filter(x=>ids.includes(x.s)),r=all.filter(x=>!sel.range||x.d>=day(sel.range)),today=all.filter(x=>x.d==day(0)&&x.st=='A'),ta=db.tatt.filter(x=>x.d==day(0));
+  return hello+`<div class="grid">${stat('Ardayda',ids.length)}${stat('Macalimiin',db.users.filter(u=>u.role=='teacher').length)}${stat('Classes',db.classes.length)}</div>
+  <div class="card"><h3>Attendance-ka ardayda</h3><select id="range">${[[30,'Bishii u dambaysay'],[365,'Sanadkii'],[0,'All time']].map(([v,t])=>`<option value="${v}" ${sel.range==v?'selected':''}>${t}</option>`).join('')}</select>${chart([['Dhammaan',split(r)],...db.classes.map(c=>[c.name,split(r.filter(x=>students().find(s=>s.id==x.s).cls==c.name))])])}</div>
+  <div class="card red"><h3>Maanta maqan: ${today.length}</h3>${today.map(x=>`<div class="row">${esc(db.users.find(u=>u.id==x.s).name)}<small>${esc(x.c)}</small></div>`).join('')||'<span class="mut">Cidna lama calaamadin.</span>'}</div>
+  <div class="card"><h3>Macalimiinta maanta</h3><div class="grid">${stat('Jooga',count(ta,'P'))}${stat('Maqan',count(ta,'A'),'red')}</div><button data-go="tatt">Xaadiri macalimiinta</button></div>
+  <button data-go="news">Qor ogeysiis</button><br><br>`+news();
 }
-
-function asDate(v){
-if(!v)return null;
-return v.toDate?v.toDate():new Date(v);
+function roll(isT){
+  const list=isT?db.users.filter(u=>u.role=='teacher'):students(),arr=isT?db.tatt:db.att;
+  return`<h2>${isT?'Attendance-ka macalimiinta':'Qaad attendance'}</h2><div class="card">${isT?'':`<select id="course">${COURSES.map(c=>`<option ${c==sel.c?'selected':''}>${c}</option>`)}</select>`}<input type="date" id="date" value="${sel.d}" max="${day(0)}">
+  ${list.map(u=>{const x=arr.find(a=>a.s==u.id&&a.d==sel.d&&(isT||a.c==sel.c));return`<div class="row att"><span>${esc(u.name)}</span><span>${(isT?['P:Present','A:Absent']:['L:Late','A:Absent','P:Present']).map(o=>{const[k,t]=o.split(':');return`<button class="${k} ${x?.st==k?'on':''}" data-a="mark" data-id="${u.id}" data-k="${k}" data-t="${isT?1:''}">${t}</button>`}).join(' ')}</span></div>`}).join('')}</div>`;
 }
-
-// ======================================
-// LOAD FIRESTORE DATA
-// ======================================
-
-async function load(){
-data={};
-
-for(const k of pages[me.role]||[]){
-const constraints=[];
-
-if(me.role!=="superadmin"){
-constraints.push(S.where("schoolId","==",me.schoolId));
+// CRUD: [liiska, sirta/fields]
+const FORMS={users:['name','user','pass','role','cls','fees','paid'],classes:['name','room'],table:['day','time','course','cls','teacher'],news:['title','text'],exams:['sid','course','score']};
+const canEdit=k=>me.role=='super'||(me.role=='admin')&&k in FORMS;
+let edit=null;
+function crud(k){
+  let list=db[k];
+  if(k=='users'&&me.role=='admin')list=list.filter(u=>['student','teacher'].includes(u.role));
+  if(k=='exams'&&me.role=='student')list=list.filter(e=>e.sid==me.id);
+  const cols=FORMS[k].filter(f=>f!='pass'),cur=db[k].find(x=>x.id==edit)||{};
+  const field=f=>f=='role'?`<select name="role">${(me.role=='super'?['student','teacher','admin','super']:['student','teacher']).map(r=>`<option ${cur.role==r?'selected':''}>${r}</option>`)}</select>`:f=='sid'?`<select name="sid">${students().map(s=>`<option value="${s.id}" ${cur.sid==s.id?'selected':''}>${esc(s.name)}</option>`)}</select>`:`<input name="${f}" value="${esc(cur[f])}">`;
+  return`<h2>${k=='news'?'Ogeysiisyada':k}</h2>${canEdit(k)?`<form class="card" data-k="${k}">${FORMS[k].map(f=>`<label>${f=='sid'?'student':f}${field(f)}</label>`).join('')}<button>${edit?'Kaydi isbeddelka':'Ku dar'}</button></form>`:''}
+  <div class="card scroll"><table><tr>${cols.map(f=>`<th>${f=='sid'?'student':f}`).join('')}<th></tr>${list.map(x=>`<tr>${cols.map(f=>`<td>${esc(f=='sid'?db.users.find(u=>u.id==x.sid)?.name:x[f])}`).join('')}<td>${canEdit(k)?`<button class="ghost" data-a="edit" data-id="${x.id}">Beddel</button> <button class="del" data-a="del" data-k="${k}" data-id="${x.id}">Tirtir</button>`:''}`).join('')}</table></div>`;
 }
-
-if(me.role==="student"&&["results","attendance","fees"].includes(k)){
-constraints.push(S.where("studentId","==",me.studentId));
-}
-
-const q=S.query(S.collection(db,k),...constraints);
-const snap=await S.getDocs(q);
-
-data[k]=snap.docs.map(d=>({...d.data(),_id:d.id}));
-}
-
-if(me.role==="superadmin"){
-const snap=await S.getDocs(S.collection(db,"users"));
-data.users=snap.docs.map(d=>({...d.data(),_id:d.id}));
-}
-}
-
-// ======================================
-// NAVIGATION
-// ======================================
-
-function nav(){
-const groups={
-MAIN:["dashboard","reports"],
-MANAGEMENT:(pages[me.role]||[]).filter(x=>x!=="dashboard"),
-ACCOUNT:["profile","settings"]
-};
-
-if(me.role==="superadmin"){
-groups.MANAGEMENT=["schools","users",...schoolPages];
-}
-
-if(me.role==="student"){
-groups.MANAGEMENT=["results","fees","timetable","attendance","announcements"];
-}
-
-if(me.role==="teacher"){
-groups.MANAGEMENT=["students","classes","timetable","attendance","results","announcements"];
-}
-
-$("nav").innerHTML=Object.entries(groups).map(([g,items])=>
-items.length?
-`<div class="navGroup">${g}</div>`+
-items.map(k=>`
-<button class="navBtn ${page===k?"active":""}" data-p="${k}">
-<span>${icons[k]||"•"}</span>${label(k)}
-</button>`).join(""):""
-).join("")+
-(me.role==="superadmin"?
-'<div class="navGroup">PLATFORM</div><button class="navBtn" data-p="subscriptions">◇ Subscriptions</button>':
-"");
-
-document.querySelectorAll("[data-p]").forEach(b=>{
-b.onclick=()=>go(b.dataset.p);
-});
-}
-
-const panel=(t,h,extra="")=>`
-<section class="panel">
-<div class="panelHead"><h3>${t}</h3>${extra}</div>
-${h}
-</section>`;
-
-function statCard(title,value,icon){
-return `
-<div class="stat">
-<div class="statTop"><span>${title}</span><span class="statIcon">${icon}</span></div>
-<strong>${value}</strong>
-</div>`;
-}
-
-// ======================================
-// CHARTS
-// ======================================
-
-function drawBar(id,labels,sets,max=100){
-const c=$(id);
-if(!c)return;
-
-const ctx=c.getContext("2d");
-const w=c.clientWidth,h=c.clientHeight;
-const dpr=window.devicePixelRatio||1;
-
-c.width=w*dpr;
-c.height=h*dpr;
-ctx.scale(dpr,dpr);
-
-ctx.clearRect(0,0,w,h);
-
-const pad={l:35,r:12,t:15,b:30};
-const cw=w-pad.l-pad.r;
-const ch=h-pad.t-pad.b;
-
-ctx.font="10px Arial";
-
-for(let i=0;i<=4;i++){
-let y=pad.t+ch*i/4;
-ctx.strokeStyle="#edf0f5";
-ctx.beginPath();
-ctx.moveTo(pad.l,y);
-ctx.lineTo(w-pad.r,y);
-ctx.stroke();
-ctx.fillStyle="#8a8fa2";
-ctx.fillText(String(Math.round(max*(1-i/4))),4,y+3);
-}
-
-const colors=["#5136b1","#159b68","#ed9a25","#d94c59"];
-const group=cw/Math.max(labels.length,1);
-const barW=Math.min(22,group/(sets.length+1));
-
-labels.forEach((lab,i)=>{
-sets.forEach((s,j)=>{
-let val=Math.max(0,Math.min(max,Number(s.values[i]||0)));
-let bh=val/max*ch;
-let x=pad.l+i*group+group/2+(j-(sets.length-1)/2)*(barW+3)-barW/2;
-let y=pad.t+ch-bh;
-
-ctx.fillStyle=colors[j%colors.length];
-ctx.fillRect(x,y,barW,bh);
-});
-
-ctx.fillStyle="#777d91";
-ctx.textAlign="center";
-ctx.fillText(lab,pad.l+i*group+group/2);
-});
-}
-
-function drawDonut(id,values){
-const c=$(id);
-if(!c)return;
-
-const ctx=c.getContext("2d");
-const w=c.clientWidth,h=c.clientHeight;
-const dpr=window.devicePixelRatio||1;
-
-c.width=w*dpr;
-c.height=h*dpr;
-ctx.scale(dpr,dpr);
-
-let total=values.reduce((a,b)=>a+b,0)||1;
-let start=-Math.PI/2;
-const colors=["#159b68","#ed9a25","#d94c59"];
-
-values.forEach((v,i)=>{
-let end=start+v/total*Math.PI*2;
-ctx.beginPath();
-ctx.arc(w/2,h/2,Math.min(w,h)*.34,start,end);
-ctx.strokeStyle=colors[i];
-ctx.lineWidth=19;
-ctx.stroke();
-start=end;
-});
-
-ctx.fillStyle="#252a40";
-ctx.font="bold 19px Arial";
-ctx.textAlign="center";
-ctx.fillText(Math.round(values[0]/total*100)+"%",w/2,h/2+6);
-}
-
-function attendanceStats(arr){
-return {
-total:arr.length,
-present:arr.filter(x=>x.status==="present").length,
-late:arr.filter(x=>x.status==="late").length,
-absent:arr.filter(x=>x.status==="absent").length
-};
-}
-
-function filteredAttendance(period,arr){
-const now=new Date();
-
-return arr.filter(x=>{
-const d=asDate(x.date);
-if(!d)return false;
-
-if(period==="today")return d.toDateString()===now.toDateString();
-
-if(period==="month")
-return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
-
-if(period==="year")return d.getFullYear()===now.getFullYear();
-
-return true;
-});
-}
-
-// ======================================
-// DASHBOARD
-// ======================================
-
-function dashboard(){
-const n=k=>(data[k]||[]).length;
-const att=data.attendance||[];
-let cards=[],body="";
-
-if(me.role==="superadmin"){
-const us=data.users||[];
-
-cards=[
-statCard("Schools",n("schools"),"🏫"),
-statCard("Active schools",(data.schools||[]).filter(schoolIsActive).length,"✓"),
-statCard("Accounts",us.length,"♙"),
-statCard("Students",us.filter(x=>x.role==="student").length,"🎓")
-];
-
-body=`
-<div class="contentGrid">
-${panel("Schools at a glance",`
-<div class="tableWrap">
-<table>
-<tr><th>School</th><th>Plan</th><th>Users</th><th>Status</th></tr>
-${(data.schools||[]).map(s=>`
-<tr>
-<td>${esc(s.name)}</td>
-<td>${esc(s.plan||"-")}</td>
-<td>${us.filter(u=>u.schoolId===s._id).length}</td>
-<td>${schoolIsActive(s)?"Active":"Blocked"}</td>
-</tr>`).join("")}
-</table>
-</div>`)}
-${panel("School comparison",`
-<div class="chartWrap"><canvas id="schoolChart"></canvas></div>`)}
-</div>`;
-}
-
-else if(me.role==="student"){
-const st=attendanceStats(att);
-
-cards=[
-statCard("Attendance sessions",st.total,"✓"),
-statCard("Present",st.present,"🟢"),
-statCard("Late",st.late,"🟠"),
-statCard("Absent",st.absent,"🔴")
-];
-
-body=`
-<div class="contentGrid">
-${panel("My attendance",`
-<div class="chartWrap"><canvas id="studentDonut"></canvas></div>
-<p class="muted">Present: ${st.present} · Late: ${st.late} · Absent: ${st.absent}</p>`)}
-${panel("My academic results",`
-<div class="tableWrap">
-<table><tr><th>Course</th><th>Marks</th><th>Grade</th></tr>
-${(data.results||[]).map(x=>`
-<tr><td>${esc(x.course)}</td><td>${esc(x.marks)}</td><td>${esc(x.grade)}</td></tr>
-`).join("")}
-</table>
-</div>`)}
-</div>`;
-}
-
-else{
-const today=attendanceStats(filteredAttendance("today",att));
-
-if(me.role==="admin"){
-cards=[
-statCard("Students",n("students"),"🎓"),
-statCard("Teachers",n("teachers"),"👩‍🏫"),
-statCard("Present today",today.present,"🟢"),
-statCard("Absent today",today.absent,"🔴")
-];
-}else if(me.role==="teacher"){
-cards=[
-statCard("Students",n("students"),"🎓"),
-statCard("Classes",n("classes"),"▤"),
-statCard("Attendance",n("attendance"),"✓"),
-statCard("Results",n("results"),"▧")
-];
-}else{
-cards=[
-statCard("Students",n("students"),"🎓"),
-statCard("Fees records",n("fees"),"💳"),
-statCard("Library records",n("library"),"📚"),
-statCard("Transport",n("transport"),"🚌")
-];
-}
-
-body=`
-<div class="contentGrid">
-${panel("Attendance statistics",`
-<div class="chartWrap"><canvas id="attendanceBars"></canvas></div>`)}
-${panel("Today's attendance",`
-<div class="chartWrap"><canvas id="todayDonut"></canvas></div>`)}
-</div>`;
-}
-
-if(me.role!=="superadmin"){
-body+=panel("School announcements",
-(data.announcements||[]).slice(-5).reverse().map(x=>`
-<div style="padding:10px 0;border-bottom:1px solid #eee">
-<b>${esc(x.title)}</b>
-<div class="muted">${esc(x.message)}</div>
-</div>`).join("")||'<div class="empty">No announcements yet.</div>');
-}
-
-$("view").innerHTML=`
-<section class="welcome">
-<div>
-<h2>Hello, ${esc(me.name||"User")}</h2>
-<p>${esc(roles[me.role])} · ${esc(me.school||"Platform")}</p>
-</div>
-<div style="font-size:55px">🎓</div>
-</section>
-<div class="stats">${cards.join("")}</div>
-${body}`;
-
-if(me.role==="superadmin"){
-const schools=data.schools||[];
-drawBar("schoolChart",schools.map(x=>(x.name||"School").slice(0,8)),[
-{values:schools.map(x=>(data.students||[]).filter(t=>t.schoolId===x._id).length)},
-{values:schools.map(x=>(data.teachers||[]).filter(t=>t.schoolId===x._id).length)}
-],Math.max(5,...schools.map(x=>(data.students||[]).filter(t=>t.schoolId===x._id).length)));
-}
-
-if(me.role==="student"){
-const st=attendanceStats(att);
-drawDonut("studentDonut",[st.present,st.late,st.absent]);
-}
-
-if(me.role!=="superadmin"&&me.role!=="student"){
-const periods=["Today","Month","Year","All"];
-const keys=["today","month","year","all"];
-
-const sets=["present","late","absent"].map(k=>({
-values:keys.map(p=>attendanceStats(filteredAttendance(p,att))[k])
-}));
-
-drawBar("attendanceBars",periods,sets,Math.max(5,...sets.flatMap(x=>x.values)));
-
-const st=attendanceStats(filteredAttendance("today",att));
-drawDonut("todayDonut",[st.present,st.late,st.absent]);
-}
-}
-
-// ======================================
-// REPORTS
-// ======================================
-
-function reports(){
-const att=data.attendance||[];
-const students=data.students||[];
-const results=data.results||[];
-const fees=data.fees||[];
-const teachers=data.teachers||[];
-
-const months=Array.from({length:6},(_,i)=>{
-const d=new Date();
-d.setDate(1);
-d.setMonth(d.getMonth()-5+i);
-return {
-key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,
-label:d.toLocaleString(undefined,{month:"short"})
-};
-});
-
-function byMonth(arr,field){
-return months.map(m=>arr.filter(x=>{
-const d=asDate(x.date||x.createdAt);
-return d&&`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`===m.key;
-}).reduce((v,x)=>v+(field?Number(x[field])||0:1),0));
-}
-
-const st=attendanceStats(att);
-
-$("view").innerHTML=`
-<h2>Reports & Analytics</h2>
-<div class="stats">
-${statCard("Students",students.length,"🎓")}
-${statCard("Teachers",teachers.length,"👩‍🏫")}
-${statCard("Attendance",att.length,"✓")}
-${statCard("Fees collected",fees.reduce((v,x)=>v+(Number(x.amount)||0),0).toLocaleString(),"💳")}
-</div>
-
-<div class="contentGrid">
-${panel("Student enrollment",`<div class="chartWrap"><canvas id="enrollChart"></canvas></div>`)}
-${panel("Attendance status",`<div class="chartWrap"><canvas id="reportDonut"></canvas></div><p class="muted">Present ${st.present} · Late ${st.late} · Absent ${st.absent}</p>`)}
-</div>
-
-<div class="contentGrid">
-${panel("Monthly attendance",`<div class="chartWrap"><canvas id="monthlyChart"></canvas></div>`)}
-${panel("Academic performance",`<div class="chartWrap"><canvas id="performanceChart"></canvas></div>`)}
-</div>
-
-<div class="contentGrid">
-${panel("Fees collection",`<div class="chartWrap"><canvas id="feesChart"></canvas></div>`)}
-${panel("Teacher statistics",`<div class="chartWrap"><canvas id="teacherChart"></canvas></div>`)}
-</div>
-`;
-
-drawBar("enrollChart",months.map(x=>x.label),[
-{values:byMonth(students)}
-],Math.max(5,...byMonth(students)));
-
-drawDonut("reportDonut",[st.present,st.late,st.absent]);
-
-const monthly=months.map(m=>att.filter(x=>{
-const d=asDate(x.date);
-return d&&`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`===m.key;
-}));
-
-drawBar("monthlyChart",months.map(x=>x.label),[
-{values:monthly.map(a=>a.filter(x=>x.status==="present").length)},
-{values:monthly.map(a=>a.filter(x=>x.status==="late").length)},
-{values:monthly.map(a=>a.filter(x=>x.status==="absent").length)}
-],Math.max(5,...monthly.map(x=>x.length)));
-
-const groups={};
-results.forEach(x=>{
-const k=x.course||"Other";
-(groups[k]??=[]).push(Number(x.marks)||0);
-});
-
-const courses=Object.keys(groups).slice(0,8);
-
-drawBar("performanceChart",courses.length?courses:["No data"],[
-{values:courses.map(k=>groups[k].reduce((a,b)=>a+b,0)/groups[k].length)}
-],100);
-
-drawBar("feesChart",months.map(x=>x.label),[
-{values:byMonth(fees,"amount")}
-],Math.max(100,...byMonth(fees,"amount")));
-
-if(me.role==="superadmin"){
-const schools=data.schools||[];
-drawBar("teacherChart",schools.map(x=>(x.name||"School").slice(0,8)),[
-{values:schools.map(x=>teachers.filter(t=>t.schoolId===x._id).length)}
-],Math.max(5,teachers.length));
-}else{
-drawBar("teacherChart",["Teachers"],[
-{values:[teachers.length]}
-],Math.max(5,teachers.length));
-}
-}
-
-// ======================================
-// NAVIGATION ROUTER
-// ======================================
-
-function go(p){
-page=p;
-nav();
-$("topTitle").textContent=label(p);
-$("sidebar").classList.remove("open");
-
-if(p==="dashboard")dashboard();
-else if(p==="reports")reports();
-else if(p==="profile")profile();
-else if(p==="settings")settings();
-else if(p==="subscriptions")subscriptions();
-else if(p==="users")users();
-else if(p==="attendance")attendancePage();
-else table(p);
-}
-
-// ======================================
-// TABLES AND CRUD
-// ======================================
-
-function table(k){
-const rows=data[k]||[];
-const cols=k==="schools"?
-["name","plan","status","paymentStatus","expiresAt","manualOverride","lastPaymentAmount"]:
-(schema[k]||"name").split(" ").concat(me.role==="superadmin"?["schoolId"]:[]);
-
-const can=(write[me.role]||[]).includes(k);
-
-$("view").innerHTML=panel(label(k),`
-${can?'<button class="primary" id="add">+ Add record</button>':""}
-<input id="q" placeholder="Search ${label(k)}">
-<div class="tableWrap">
-<table>
-<thead><tr>${cols.map(c=>`<th>${label(c)}</th>`).join("")}<th>Action</th></tr></thead>
-<tbody>
-${rows.map((r,i)=>`
-<tr class="dataRow">
-${cols.map(c=>`<td>${esc(c==="expiresAt"?dateVal(r[c]):r[c])}</td>`).join("")}
-<td>
-${can?
-`<button class="small" data-edit="${i}">Edit</button>
-<button class="small dangerBtn" data-del="${i}">Delete</button>`:
-"View only"}
-</td>
-</tr>`).join("")}
-</tbody>
-</table>
-</div>
-${rows.length?"":'<div class="empty">No records found.</div>'}
-`);
-
-$("q").oninput=e=>{
-document.querySelectorAll(".dataRow").forEach(r=>{
-r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase());
-});
-};
-
-if(!can)return;
-
-$("add").onclick=()=>editRecord(k);
-
-document.querySelectorAll("[data-edit]").forEach(b=>{
-b.onclick=()=>editRecord(k,rows[+b.dataset.edit]);
-});
-
-document.querySelectorAll("[data-del]").forEach(b=>{
-b.onclick=async()=>{
-const r=rows[+b.dataset.del];
-
-if(!confirm("Delete this record?"))return;
-
-try{
-await S.deleteDoc(S.doc(db,k,r._id));
-await refresh();
-toast("Record deleted");
-}catch(e){
-toast(e.message);
-}
-};
-});
-}
-
-function editRecord(k,old={}){
-const fields=k==="schools"?
-["name","plan","status","paymentStatus","expiresAt","manualOverride","lastPaymentAmount"]:
-k==="users"?
-["name","email","studentId","parentName","phone","parentPhone"]:
-(schema[k]||"name").split(" ");
-
-const superUser=me.role==="superadmin";
-
-const schoolSelect=superUser&&k!=="schools"?
-`<label class="full">School
-<select name="schoolId" required>
-${(data.schools||[]).map(sc=>`
-<option value="${esc(sc._id)}" ${old.schoolId===sc._id?"selected":""}>
-${esc(sc.name)}
-</option>`).join("")}
-</select></label>`:"";
-
-const userFields=k==="users"?
-`
-<label>Role
-<select name="role">
-${["admin","teacher","staff","student"].map(v=>
-`<option value="${v}" ${old.role===v?"selected":""}>${roles[v]}</option>`
-).join("")}
-</select></label>
-
-<label><input type="checkbox" style="width:auto" name="active" ${old.active!==false?"checked":""}> Active</label>
-
-${old._id?"":`
-<label class="full">Temporary password
-<input name="password" type="password" minlength="6" required>
-</label>`}
-`:"";
-
-$("mf").innerHTML=`
-<div class="modalHead">
-<h3>${old._id?"Edit":"Add"} ${label(k)}</h3>
-<button type="button" id="close">✕</button>
-</div>
-
-<div class="formGrid">
-${fields.map(c=>{
-const val=old[c]??"";
-
-if(c==="email"&&k==="users"&&old._id){
-return `<label>Email<input value="${esc(val)}" readonly></label>`;
-}
-
-if(c==="manualOverride"){
-return `<label class="full"><input style="width:auto" type="checkbox" name="manualOverride" ${val===true?"checked":""}> Manual subscription override</label>`;
-}
-
-if(c==="status"){
-return `<label>Status<select name="status">
-<option value="active" ${val==="active"?"selected":""}>active</option>
-<option value="suspended" ${val==="suspended"?"selected":""}>suspended</option>
-</select></label>`;
-}
-
-if(c==="paymentStatus"){
-return `<label>Payment status<select name="paymentStatus">
-${["paid","pending","unpaid"].map(v=>`<option ${val===v?"selected":""}>${v}</option>`).join("")}
-</select></label>`;
-}
-
-const type=c==="expiresAt"?"date":
-["amount","marks","lastPaymentAmount"].includes(c)?"number":"text";
-
-let v=c==="expiresAt"&&val?dateVal(val).split("/").reverse().join("-"):val;
-
-return `<label>${label(c)}
-<input name="${c}" type="${type}" value="${esc(v)}" ${c==="name"?"required":""}>
-</label>`;
-}).join("")}
-
-${schoolSelect}
-${userFields}
-</div>
-
-<button class="primary">Save</button>
-<button type="button" id="cancel">Cancel</button>
-<p id="modalError" class="error"></p>
-`;
-
-$("modal").style.display="grid";
-
-$("close").onclick=$("cancel").onclick=()=>{
-$("modal").style.display="none";
-};
-
-$("mf").onsubmit=async e=>{
-e.preventDefault();
-
-const fd=new FormData(e.target);
-const d={};
-
-fields.forEach(c=>{
-if(c==="manualOverride"){
-d[c]=fd.get(c)==="on";
-}else if(c==="expiresAt"){
-const v=fd.get(c);
-d[c]=v?S.Timestamp.fromDate(new Date(v+"T23:59:59+03:00")):null;
-}else if(["amount","marks","lastPaymentAmount"].includes(c)){
-d[c]=Number(fd.get(c)||0);
-}else{
-d[c]=String(fd.get(c)||"").trim();
-}
-});
-
-if(k!=="schools"){
-d.schoolId=superUser?
-String(fd.get("schoolId")||old.schoolId||""):
-old.schoolId||me.schoolId;
-}
-
-if(k==="users"){
-d.role=String(fd.get("role"));
-d.active=fd.get("active")==="on";
-d.email=String(fd.get("email")||old.email||"").trim().toLowerCase();
-d.name=String(fd.get("name")||"").trim();
-d.studentId=String(fd.get("studentId")||old.studentId||"").trim();
-d.phone=String(fd.get("phone")||old.phone||"").trim();
-d.parentName=String(fd.get("parentName")||old.parentName||"").trim();
-d.parentPhone=String(fd.get("parentPhone")||old.parentPhone||"").trim();
-}
-
-try{
-
-if(k==="users"&&!old._id){
-
-const pw=String(fd.get("password")||"");
-
-if(pw.length<6)throw Error("Password must contain at least 6 characters.");
-
-const cred=await A.createUserWithEmailAndPassword(second,d.email,pw);
-
-if(d.role==="student")d.studentId=cred.user.uid;
-
-try{
-await S.setDoc(S.doc(db,"users",cred.user.uid),d);
-}catch(err){
-await A.deleteUser(cred.user).catch(()=>{});
-throw err;
-}finally{
-await A.signOut(second).catch(()=>{});
-}
-
-}else{
-
-const id=old._id||S.doc(S.collection(db,k)).id;
-
-if(k==="students"&&!old._id)d.createdAt=S.serverTimestamp();
-
-await S.setDoc(S.doc(db,k,id),d,{merge:true});
-
-if(k==="schools"){
-await S.setDoc(S.doc(db,"schoolDirectory",id),{
-name:d.name,schoolId:id
-},{merge:true});
-}
-}
-
-$("modal").style.display="none";
-await refresh();
-toast("Saved successfully");
-
-}catch(x){
-$("modalError").textContent=x.message;
-}
-};
-}
-
-// ======================================
-// REFRESH
-// ======================================
-
-async function refresh(){
-await load();
-go(page);
-}
-
-// ======================================
-// ATTENDANCE
-// ======================================
-
-function attendancePage(){
-
-if(me.role==="student"){
-const arr=data.attendance||[];
-
-$("view").innerHTML=panel("My attendance",`
-<div class="tableWrap">
-<table>
-<tr><th>Date</th><th>Course</th><th>Status</th></tr>
-${arr.map(x=>`
-<tr>
-<td>${esc(dateVal(x.date))}</td>
-<td>${esc(x.course)}</td>
-<td><span class="pill ${esc(x.status)}">${esc(x.status)}</span></td>
-</tr>`).join("")}
-</table>
-</div>`);
-
-return;
-}
-
-const arr=data.attendance||[];
-const students=data.students||[];
-
-attendanceDraft={};
-
-$("view").innerHTML=panel("Attendance register",`
-<div class="formGrid">
-<label>Date<input id="attDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
-<label>Course / subject<input id="attCourse" placeholder="Mathematics"></label>
-<label class="full">Filter students<input id="studentSearch" placeholder="Search student name"></label>
-</div>
-
-<div class="tableWrap">
-<table>
-<tr><th>Student</th><th>Class</th><th>Attendance</th></tr>
-${students.map((s,i)=>`
-<tr class="studentRow">
-<td>${esc(s.name)}</td>
-<td>${esc(s.className||"-")}</td>
-<td>
-<div class="actionRow">
-${["present","late","absent"].map(v=>`
-<button class="small attBtn ${v}" data-st="${i}" data-status="${v}">
-${v}
-</button>`).join("")}
-</div>
-</td>
-</tr>`).join("")}
-</table>
-</div>
-
-<button class="primary" id="saveAttendance">Save attendance</button>
-`);
-
-$("studentSearch").oninput=e=>{
-document.querySelectorAll(".studentRow").forEach(r=>{
-r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase());
-});
-};
-
-document.querySelectorAll("[data-st]").forEach(b=>{
-b.onclick=()=>{
-const index=+b.dataset.st;
-const id=students[index]._id;
-
-attendanceDraft[id]=b.dataset.status;
-
-document.querySelectorAll(`[data-st="${index}"]`).forEach(x=>{
-x.classList.toggle("sel",x===b);
-});
-};
-});
-
-$("saveAttendance").onclick=async()=>{
-const date=$("attDate").value;
-const course=$("attCourse").value.trim();
-
-if(!date||!course){
-toast("Enter date and course first");
-return;
-}
-
-const selected=Object.entries(attendanceDraft);
-
-if(!selected.length){
-toast("Choose attendance status");
-return;
-}
-
-try{
-for(const [studentId,status] of selected){
-const id=crypto.randomUUID();
-
-await S.setDoc(S.doc(db,"attendance",id),{
-schoolId:me.schoolId,
-studentId,
-date,
-course,
-status,
-markedBy:auth.currentUser.uid,
-createdAt:S.serverTimestamp()
-});
-}
-
-attendanceDraft={};
-await refresh();
-toast("Attendance saved");
-
-}catch(e){
-toast("Could not save: "+e.message);
-}
-};
-}
-
-// ======================================
-// PROFILE
-// ======================================
-
+let tab=0;
 function profile(){
-const p=me.profile||{};
-const name=me.name||"User";
-
-$("view").innerHTML=`
-<h2>My Profile</h2>
-
-<section class="profileHero">
-<div class="bigAvatar">${esc(name[0]||"U")}</div>
-<div>
-<h2>${esc(name)}</h2>
-<b>${esc(roles[me.role])}</b>
-<p class="muted">${esc(me.school||"Platform account")}</p>
-<span class="pill activePill">${me.active===false?"Inactive":"Active"}</span>
-</div>
-</section>
-
-<div class="infoCards">
-<div class="infoCard">Account email<b>${esc(auth.currentUser.email||me.email)}</b></div>
-<div class="infoCard">Role<b>${esc(roles[me.role])}</b></div>
-<div class="infoCard">School<b>${esc(me.school||"Platform")}</b></div>
-</div>
-
-<div class="tabs">
-<button class="tab active" data-tab="academic">Academic Info</button>
-<button class="tab" data-tab="personal">Personal Info</button>
-<button class="tab" data-tab="account">Account Info</button>
-</div>
-
-<div id="profileTab"></div>
-`;
-
-const show=t=>{
-document.querySelectorAll("[data-tab]").forEach(b=>{
-b.classList.toggle("active",b.dataset.tab===t);
-});
-
-const fields=t==="academic"?
-{Role:roles[me.role],School:me.school||"-",Class:me.className||"-",Faculty:me.faculty||"-",Department:me.department||"-"}:
-t==="personal"?
-{Name:me.name,Phone:p.phone||me.phone||"-",Parent:me.parentName||"-","Parent phone":me.parentPhone||"-"}:
-{Email:auth.currentUser.email,Status:me.active===false?"Inactive":"Active"};
-
-$("profileTab").innerHTML=panel(
-t==="academic"?"Academic Information":
-t==="personal"?"Personal Information":"Account Information",
-Object.entries(fields).map(([k,v])=>`
-<div style="padding:10px 0;border-bottom:1px solid #eee">
-<span class="muted">${k}</span><br><b>${esc(v)}</b>
-</div>`).join("")+
-`
-<label style="margin-top:12px">Profile phone
-<input id="profilePhone" value="${esc(p.phone||me.phone||"")}">
-</label>
-<button class="primary" id="saveProfile">Save profile</button>
-`
-);
-
-$("saveProfile").onclick=async()=>{
-try{
-const phone=$("profilePhone").value.trim();
-
-await S.setDoc(S.doc(db,"profiles",auth.currentUser.uid),{
-phone
-},{merge:true});
-
-me.profile={...p,phone};
-toast("Profile saved");
-
-}catch(e){
-toast(e.message);
+  const info=tab?[['Username',me.user],['Taleefan',me.phone],['Email',me.email]]:[['ID',me.id.toUpperCase()],['Door',me.role],['Class',me.cls]];
+  return`<h2>My Profile</h2><div class="card">${av(me,'big')}<h3>${esc(me.name)}</h3><p>${esc(me.cls||me.role)}</p><span class="tag P">Active</span></div>
+  <button data-a="tab" data-id="0" class="${tab?'ghost':''}">Academic Info</button> <button data-a="tab" data-id="1" class="${tab?'':'ghost'}">Personal Info</button>
+  <div class="card">${info.map(([a,b])=>`<div class="row"><span class="mut">${a}</span><b>${esc(b||'-')}</b></div>`).join('')}</div><button data-go="settings">Settings</button>`;
 }
-};
-};
-
-document.querySelectorAll("[data-tab]").forEach(b=>{
-b.onclick=()=>show(b.dataset.tab);
-});
-
-show("academic");
-}
-
-// ======================================
-// SETTINGS / PASSWORD
-// ======================================
-
 function settings(){
-$("view").innerHTML=panel("Settings",`
-<h3>Change password</h3>
-<label>New password
-<input id="newPassword" type="password" minlength="6" placeholder="At least 6 characters">
-</label>
-<button class="primary" id="changePassword">Update password</button>
-`);
-
-$("changePassword").onclick=async()=>{
-const p=$("newPassword").value;
-
-if(p.length<6){
-toast("Password must be at least 6 characters");
-return;
+  return`<h2>Settings</h2><form class="card" data-k="me"><label>Sawirka<input type="file" id="photo" accept="image/*"></label><label>Magaca<input name="name" value="${esc(me.name)}" required></label><label>Taleefan<input name="phone" value="${esc(me.phone)}"></label><label>Email<input name="email" value="${esc(me.email)}"></label><label>Password cusub<input type="password" name="pass" placeholder="Ka tag haddaadan beddelayn"></label><button>Kaydi</button></form>
+  <div class="card"><button class="ghost" data-a="dark">Dark / Light</button> <button class="del" data-a="out">Logout</button></div>
+  ${me.role=='super'?`<form class="card" data-k="sys"><h3>Nidaamka</h3><label>Xiisadaha semester-ka<input type="number" min="1" name="total" value="${db.total}"></label><label>Xadka recourse (%)<input type="number" min="1" name="limit" value="${db.limit}"></label><label>Bilowga semester-ka<input type="date" name="start" value="${db.start}"></label><button>Kaydi</button></form><button class="del" data-a="reset">Dib u celi dhammaan xogta</button>`:''}`;
 }
-
-try{
-await A.updatePassword(auth.currentUser,p);
-toast("Password updated");
-}catch(e){
-toast(e.message);
+const VIEWS={dash,mine:()=>`<h2>Attendance</h2>`+mine(),take:()=>roll(false),tatt:()=>roll(true),profile,settings,
+ finance:()=>`<h2>Finance</h2><div class="card scroll"><table><tr><th>Arday<th>Fees<th>Paid<th>Haraa</tr>${(me.role=='student'?[me]:students()).map(s=>`<tr><td>${esc(s.name)}<td>$${+s.fees||0}<td>$${+s.paid||0}<td>$${(s.fees||0)-(s.paid||0)}`).join('')}</table></div>`,
+ eval:()=>`<h2>Course Evaluation</h2><div class="card">${COURSES.map(c=>`<label>${c}<select data-ev="${c}"><option value="">Dooro qiimayn</option>${[5,4,3,2,1].map(n=>`<option ${db.evals[me.id+c]==n?'selected':''}>${n}</option>`)}</select></label>`).join('')}</div>`};
+function render(){
+  if(!me)return login();
+  document.body.className=db.dark?'dark':'';
+  const m=MENU[me.role].map(x=>x.split(':')),btn=([p,t])=>`<button data-go="${p}" class="${p==page?'on':''}">${t}</button>`;
+  $('#app').innerHTML=`<header><button class="menu" data-a="menu" aria-label="Menu">☰</button><b>🎓 School Portal</b><button data-go="profile" aria-label="Profile">${av(me)}</button></header>
+  <aside>${m.map(btn).join('')}${btn(['settings','Settings'])}<button data-a="out">Logout</button></aside><main>${VIEWS[page]?VIEWS[page]():crud(page)}</main><nav>${[m[0],m[1],m[2],['profile','Profile']].map(btn).join('')}</nav>`;
 }
-};
-}
-
-// ======================================
-// SUBSCRIPTIONS
-// ======================================
-
-function subscriptions(){
-const schools=data.schools||[];
-
-$("view").innerHTML=panel("Subscriptions & payments",`
-<p class="muted">Manage school plans, payment status and expiry dates.</p>
-<button class="primary" id="addSchool">+ Add school</button>
-
-<div class="tableWrap">
-<table>
-<tr><th>School</th><th>Plan</th><th>Payment</th><th>Expiry</th><th>Access</th><th></th></tr>
-${schools.map((s,i)=>`
-<tr>
-<td>${esc(s.name)}</td>
-<td>${esc(s.plan||"-")}</td>
-<td>${esc(s.paymentStatus||"unpaid")}</td>
-<td>${esc(dateVal(s.expiresAt)||"No expiry")}</td>
-<td>${schoolIsActive(s)?"Active":"Blocked / Expired"}</td>
-<td><button class="small" data-sub="${i}">Manage</button></td>
-</tr>`).join("")}
-</table>
-</div>
-`);
-
-$("addSchool").onclick=()=>editRecord("schools");
-
-document.querySelectorAll("[data-sub]").forEach(b=>{
-b.onclick=()=>editRecord("schools",schools[+b.dataset.sub]);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const{go,a,id,k,t}=b.dataset;
+  if(go){page=go;edit=null}
+  else if(a=='login'){me=db.users.find(u=>u.user==$('#u').value.trim()&&u.pass==$('#p').value);if(!me)return toast('Username ama password khaldan');page='dash'}
+  else if(a=='menu')return $('aside').classList.toggle('open');
+  else if(a=='out')me=null;
+  else if(a=='tab')tab=+id;
+  else if(a=='dark'){db.dark=!db.dark;save()}
+  else if(a=='edit')edit=id;
+  else if(a=='del'){if(id==me.id)return toast('Naftaada ma tirtiri kartid');if(b.textContent!='Hubi?'){b.textContent='Hubi?';return}db[k]=db[k].filter(x=>x.id!=id);save()}
+  else if(a=='reset'){if(b.textContent!='Hubi?'){b.textContent='Hubi?';return}db=seed();me=null;save()}
+  else if(a=='mark'){const key=t?'tatt':'att',same=x=>x.s==id&&x.d==sel.d&&(t||x.c==sel.c);db[key]=db[key].filter(x=>!same(x));db[key].push({s:id,d:sel.d,st:k,...(t?{}:{c:sel.c})});save();toast('Waa la kaydiyay')}
+  else return;
+  render();
 });
-}
-
-// ======================================
-// USER MANAGEMENT
-// ======================================
-
-function users(){
-const us=data.users||[];
-
-$("view").innerHTML=panel("User accounts",`
-<p class="muted">Create accounts, assign roles, manage school access and activate or deactivate users.</p>
-<button class="primary" id="addUser">+ Create user account</button>
-<input id="userSearch" placeholder="Search users">
-
-<div class="tableWrap">
-<table>
-<tr><th>Name</th><th>Email</th><th>Role</th><th>School</th><th>Status</th><th>Actions</th></tr>
-
-${us.map((u,i)=>`
-<tr class="urow">
-<td>${esc(u.name)}</td>
-<td>${esc(u.email)}</td>
-<td>${esc(roles[u.role]||u.role)}</td>
-<td>${esc((data.schools||[]).find(x=>x._id===u.schoolId)?.name||u.schoolId||"Platform")}</td>
-<td>${u.active===false?"Inactive":"Active"}</td>
-<td>
-${u.role==="superadmin"?"Protected":
-`<button class="small" data-uedit="${i}">Edit</button>
-<button class="small dangerBtn" data-udel="${i}">Delete record</button>`}
-</td>
-</tr>`).join("")}
-</table>
-</div>
-`);
-
-$("userSearch").oninput=e=>{
-document.querySelectorAll(".urow").forEach(r=>{
-r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase());
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id=='range')sel.range=+t.value;else if(t.id=='course')sel.c=t.value;else if(t.id=='date')sel.d=t.value||day(0);
+  else if(t.dataset.ev){db.evals[me.id+t.dataset.ev]=t.value;save();return toast('Mahadsanid')}
+  else if(t.id=='photo'&&t.files[0]){const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=200;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);me.photo=c.toDataURL('image/jpeg',.8);save();render()};img.src=URL.createObjectURL(t.files[0]);return}
+  else return;
+  render();
 });
-};
-
-$("addUser").onclick=()=>editRecord("users");
-
-document.querySelectorAll("[data-uedit]").forEach(b=>{
-b.onclick=()=>editRecord("users",us[+b.dataset.uedit]);
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!me)$('[data-a=login]').click()});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const k=e.target.dataset.k,v=Object.fromEntries(new FormData(e.target));
+  if(k=='me'){if(!v.pass)delete v.pass;Object.assign(me,v)}
+  else if(k=='sys')Object.assign(db,{total:+v.total||24,limit:+v.limit||25,start:v.start});
+  else{
+    if(!v[FORMS[k][0]])return toast('Buuxi foomka');
+    if(k=='users'&&(!v.user||!v.pass&&!edit||db.users.some(u=>u.user==v.user&&u.id!=edit)))return toast('Username gaar ah iyo password geli');
+    const old=db[k].find(x=>x.id==edit);
+    if(old){if(!v.pass)delete v.pass;Object.assign(old,v)}else db[k].push({id:uid(),d:day(0),...v});
+    edit=null;
+  }
+  save();toast('Waa la kaydiyay');render();
 });
-
-document.querySelectorAll("[data-udel]").forEach(b=>{
-b.onclick=async()=>{
-const u=us[+b.dataset.udel];
-
-if(!confirm(`Delete Firestore user record for ${u.email}?`))return;
-
-try{
-await S.deleteDoc(S.doc(db,"users",u._id));
-await refresh();
-toast("Firestore user record deleted. Authentication account remains.");
-}catch(e){
-toast(e.message);
-}
-};
-});
-}
-
-// ======================================
-// LOGIN - IMPROVED ERROR HANDLING
-// ======================================
-
-$("see").onchange=e=>{
-$("pw").type=e.target.checked?"text":"password";
-};
-
-$("lf").onsubmit=async e=>{
-e.preventDefault();
-
-$("err").textContent="";
-
-const email=$("email").value.trim().toLowerCase();
-const password=$("pw").value;
-
-if(!email||!password){
-$("err").textContent="Please enter your email and password.";
-return;
-}
-
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-$("err").textContent="Please enter a valid email address.";
-return;
-}
-
-const btn=$("lf").querySelector(".submit");
-
-btn.disabled=true;
-btn.textContent="Signing in...";
-
-try{
-
-await A.signInWithEmailAndPassword(auth,email,password);
-
-}catch(x){
-
-console.error("Firebase Login Error:",x.code,x.message);
-
-const errors={
-"auth/invalid-email":"Email address format is invalid.",
-"auth/user-not-found":"No account exists with this email.",
-"auth/wrong-password":"Incorrect password. Please try again.",
-"auth/invalid-credential":"Email or password is incorrect. Check your login details.",
-"auth/user-disabled":"This account has been disabled.",
-"auth/too-many-requests":"Too many attempts. Please try again later.",
-"auth/network-request-failed":"Network connection failed.",
-"auth/operation-not-allowed":"Email and password login is not enabled in Firebase."
-};
-
-$("err").textContent=errors[x.code]||"Login failed: "+x.code;
-
-}finally{
-btn.disabled=false;
-btn.textContent="Login";
-}
-};
-
-// ======================================
-// FORGOT PASSWORD
-// ======================================
-
-$("forgot").onclick=async()=>{
-const email=$("email").value.trim().toLowerCase();
-
-if(!email){
-$("err").textContent="Enter your email first.";
-return;
-}
-
-try{
-await A.sendPasswordResetEmail(auth,email);
-$("err").textContent="If the account exists, a reset email has been sent.";
-}catch(e){
-console.error(e);
-$("err").textContent="Unable to send reset email. Check the address and Firebase settings.";
-}
-};
-
-// ======================================
-// STUDENT REGISTRATION
-// ======================================
-
-$("reg").onclick=()=>{
-
-$("mf").innerHTML=`
-<div class="modalHead">
-<h3>Student Registration</h3>
-<button type="button" id="close">✕</button>
-</div>
-
-<label>School name<input name="schoolName" required></label>
-<label>Student full name<input name="name" required></label>
-<label>Student phone<input name="phone" required></label>
-<label>Parent full name<input name="parentName" required></label>
-<label>Parent phone<input name="parentPhone" required></label>
-<label>Email<input name="email" type="email" required></label>
-<label>Password<input name="password" type="password" minlength="6" required></label>
-
-<button class="primary">Register</button>
-<p id="regErr" class="error"></p>
-`;
-
-$("modal").style.display="grid";
-
-$("close").onclick=()=>{
-$("modal").style.display="none";
-};
-
-$("mf").onsubmit=async e=>{
-e.preventDefault();
-
-const f=Object.fromEntries(new FormData(e.target));
-let cred=null,saved=false;
-
-try{
-
-const q=S.query(
-S.collection(db,"schoolDirectory"),
-S.where("name","==",f.schoolName.trim())
-);
-
-const snap=await S.getDocs(q);
-
-if(snap.empty){
-throw Error("School not found. Check its exact name.");
-}
-
-const schoolId=snap.docs[0].data().schoolId;
-
-cred=await A.createUserWithEmailAndPassword(
-second,
-f.email.trim().toLowerCase(),
-f.password
-);
-
-await S.setDoc(S.doc(db,"users",cred.user.uid),{
-name:f.name.trim(),
-email:f.email.trim().toLowerCase(),
-phone:f.phone.trim(),
-parentName:f.parentName.trim(),
-parentPhone:f.parentPhone.trim(),
-schoolId,
-studentId:cred.user.uid,
-role:"student",
-active:false,
-createdAt:S.serverTimestamp()
-});
-
-saved=true;
-
-try{
-await A.sendEmailVerification(cred.user);
-}catch(e){
-console.warn("Verification email could not be sent",e);
-}
-
-$("modal").style.display="none";
-toast("Registration successful. Await school approval.");
-
-}catch(x){
-
-if(cred&&!saved){
-await A.deleteUser(cred.user).catch(()=>{});
-}
-
-$("regErr").textContent=x.message;
-
-}finally{
-await A.signOut(second).catch(()=>{});
-}
-};
-};
-
-// ======================================
-// MENU CONTROLS
-// ======================================
-
-$("menu").onclick=()=>{
-$("sidebar").classList.toggle("open");
-};
-
-$("profileShortcut").onclick=()=>go("profile");
-
-$("quickToggle").onclick=()=>{
-$("quickMenu").classList.toggle("open");
-};
-
-document.addEventListener("click",e=>{
-if(!e.target.closest(".quickWrap")){
-$("quickMenu").classList.remove("open");
-}
-});
-
-$("quickPassword").onclick=()=>{
-$("quickMenu").classList.remove("open");
-go("settings");
-};
-
-$("quickTheme").onclick=()=>{
-document.body.classList.toggle("dark");
-const dark=document.body.classList.contains("dark");
-localStorage.setItem("schoolPortalTheme",dark?"dark":"light");
-};
-
-$("quickLogout").onclick=async()=>{
-await A.signOut(auth);
-};
-
-if(localStorage.getItem("schoolPortalTheme")==="dark"){
-document.body.classList.add("dark");
-}
-
-// ======================================
-// AUTHENTICATION STATE
-// ======================================
-
-async function fail(message){
-$("err").textContent=message;
-await A.signOut(auth);
-}
-
-A.onAuthStateChanged(auth,async u=>{
-
-$("app").style.display="none";
-$("modal").style.display="none";
-
-if(!u){
-$("login").style.display="grid";
-return;
-}
-
-$("login").style.display="none";
-
-try{
-
-me=await docData("users",u.uid);
-
-if(!me||!pages[me.role]){
-return fail("Account is incomplete. Contact your school administrator.");
-}
-
-if(me.active===false){
-return fail("Your account is pending approval or disabled.");
-}
-
-if(me.role!=="superadmin"){
-
-if(!me.schoolId){
-return fail("School ID is missing from this account.");
-}
-
-const school=await docData("schools",me.schoolId);
-
-if(!schoolIsActive(school)){
-return fail("This school is suspended or its subscription has expired.");
-}
-
-me.school=school.name;
-}
-
-me.profile=await docData("profiles",u.uid)||{};
-
-await load();
-
-$("login").style.display="none";
-$("app").style.display="block";
-
-$("topName").textContent=me.name||"User";
-$("topRole").textContent=roles[me.role]||me.role;
-$("topAvatar").textContent=(me.name||"U").slice(0,1).toUpperCase();
-
-go("dashboard");
-
-}catch(e){
-
-console.error("Account loading error:",e);
-
-await fail("Could not load data: "+e.message);
-}
-});
-
-window.addEventListener("resize",()=>{
-if(page==="dashboard"&&me){
-dashboard();
-}
-});
-
-</script>
-</body>
+render();
+</script></body>
 </html>
