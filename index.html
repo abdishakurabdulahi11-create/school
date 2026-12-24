@@ -10,19 +10,26 @@ button{background:#0a62d0;color:#fff;border:0;border-radius:10px;padding:10px 14
 
 .day{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:14px;border:1px solid #dfe6f1}.day h4{margin:0;padding:10px 14px;color:#fff;background:var(--c)}.today{box-shadow:0 0 0 3px var(--c)}.slot{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #eef2f8}.slot div{flex:1}.slot small{display:block;color:#5d6b85}.time{color:var(--c);min-width:52px}.d0{--c:#0a62d0}.d1{--c:#8b35d6}.d2{--c:#12998a}.d3{--c:#f58a0b}.d4{--c:#d6336c}.d5{--c:#16883f}.d6{--c:#5c6f8f}
 </style></head><body><header><b>🎓 School Portal</b><span id="out"></span></header><main id="app">Sug...</main>
+<script>onerror=(m)=>{document.getElementById('app').textContent='Cillad: '+m}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 // Geli config-gaaga Firebase
 const firebaseConfig={apiKey:"AIzaSyDmr2YsU4xz9DgZnHm2HdNL6p-F-iPi6xk",authDomain:"school-management-system-5bdd0.firebaseapp.com",databaseURL:"https://school-management-system-5bdd0-default-rtdb.europe-west1.firebasedatabase.app",projectId:"school-management-system-5bdd0",storageBucket:"school-management-system-5bdd0.firebasestorage.app",messagingSenderId:"9371185701",appId:"1:9371185701:web:ea6542d0a4d8b56baf05cc"};
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const show=h=>$('#app').innerHTML=h,COURSES=['Calculus','Algebra','Statistics'],TOTAL=24;
+let shown;const show=h=>{if(h!==shown)$('#app').innerHTML=shown=h},COURSES=['Calculus','Algebra','Statistics'],TOTAL=24;
 if(!firebaseConfig.apiKey){show('<div class="card">Marka hore geli firebaseConfig.</div>');throw 0}
 firebase.initializeApp(firebaseConfig);
-firebase.database.INTERNAL.forceLongPolling();
-const auth=firebase.auth(),db=firebase.database();
-const get=async p=>{let t;try{return (await Promise.race([db.ref(p).once('value'),new Promise((_,no)=>t=setTimeout(()=>no(new Error('database-ka jawaab ma bixin ('+p+')')),45000))])).val()}catch(x){throw new Error(p+': '+x.message)}finally{clearTimeout(t)}},set=(p,v)=>db.ref(p).set(v);
+const auth=firebase.auth();
+// Database-ka waxaa lagu gaaraa HTTPS (REST)
+async function rest(p,method='GET',body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const r=await fetch(`${firebaseConfig.databaseURL}/${p}.json?auth=${await auth.currentUser.getIdToken()}`,{method,cache:'no-store',signal:c.signal,body:body===undefined?undefined:JSON.stringify(body)});
+    const j=await r.json();if(!r.ok)throw new Error(j?.error||r.status);return j;
+  }catch(x){throw new Error(p+': '+x.message)}finally{clearTimeout(t)}
+}
+const db={ref:p=>({remove:()=>rest(p,'DELETE'),push:v=>rest(p,'POST',v)})};
+const get=p=>rest(p),set=(p,v)=>rest(p,'PUT',v);
 const fail=e=>{show(`<div class="card red"><b>Cillad:</b><p>${esc(e.message)}</p><p>UID: ${esc(auth.currentUser?.uid||'-')}</p><button data-a="load">Isku day mar kale</button></div>`)};
 let me,sid,isSuper,open,busy=false,date=new Date().toLocaleDateString('en-CA'),course=COURSES[0];
 const field=(n,l,t='text')=>`<label>${l}<input id="${n}" type="${t}"></label>`;
@@ -32,15 +39,11 @@ async function join(uid,email,name,code){
   if(!await get('users/'+uid))await set('users/'+uid,code);
   await set(`members/${code}/${uid}`,{name,email,role:'pending'});
 }
-let watched=[],key='',timer;
-function watch(paths){
-  if(key===paths.join())return;
-  watched.forEach(([r,f])=>r.off('value',f));key=paths.join();
-  watched=paths.map(p=>{const r=db.ref(p);let first=true;const f=r.on('value',()=>{if(first){first=false;return}clearTimeout(timer);timer=setTimeout(refresh,300)},()=>{});return[r,f]});
-}
+const watch=()=>{};
+setInterval(()=>{if(auth.currentUser&&!busy&&!document.hidden&&!document.activeElement?.matches('input,select,textarea'))refresh()},10000);
 async function refresh(){
   const kept=[...document.querySelectorAll('input[type=text],input[type=time],input:not([type]),#tday')].map(i=>[i.id,i.value]);
-  await load().catch(fail);
+  await load().catch(()=>{});
   kept.forEach(([id,v])=>{const i=id&&$('#'+id);if(i&&id!='date')i.value=v});
 }
 const DAYS=['Sabti','Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce'];
@@ -52,7 +55,7 @@ function timetable(data,admin){
   return h;
 }
 async function load(){
-  const u=auth.currentUser;if(!u){watch([]);key='';$('#out').innerHTML='';return login()}
+  const u=auth.currentUser;if(!u){$('#out').innerHTML='';return login()}
   if(!$('#out').innerHTML)show('<div class="card">Xogta ayaa la soo rarayaa...</div>');
   $('#out').innerHTML='<button data-a="load">Cusboonaysii</button><button data-a="out">Logout</button>';
   isSuper=await get('supers/'+u.uid)===true;
