@@ -40,7 +40,6 @@ button:disabled{opacity:.5}
 .tile i{display:grid;place-items:center;width:55px;height:55px;margin:0 auto 10px;background:var(--c);border-radius:15px;font-style:normal;font-size:27px}
 .stat b{display:block;font-size:22px;margin:6px 0;color:var(--c);overflow-wrap:anywhere}
 .stat small{color:#68758a}
-.tag{display:inline-block;padding:5px 10px;border-radius:20px;color:white;font-size:12px}
 #drawer{display:none;position:fixed;inset:0 auto 0 0;width:270px;background:white;z-index:20;padding:20px;box-shadow:0 0 0 100vw #0007;overflow:auto}
 #drawer.open{display:block}
 #drawer button{display:block;width:100%;text-align:left;background:#f2f5fa;color:#18243a;margin:7px 0}
@@ -72,7 +71,6 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
-
 <header>
  <div class="brand">🎓 School Portal</div>
  <div class="profile-menu-wrap" id="profileMenuWrap">
@@ -98,7 +96,6 @@ button:disabled{opacity:.5}
  <button data-a="drawer">Close ✕</button>
  <button class="red" data-a="logout">Logout</button>
 </nav>
-
 <main id="app">Loading...</main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -141,18 +138,23 @@ function money(n){return '$'+Number(n||0).toLocaleString()}
 function field(id,label,type='text'){
  return `<label>${label}<input id="${id}" type="${type}"></label>`;
 }
+function statBox(label,value,icon,color){
+ return `<div class="stat" style="--c:${color}">${icon}<b>${value}</b><small>${label}</small></div>`;
+}
 
 async function rest(path,method='GET',body){
  const u=auth.currentUser;
  if(!u)throw Error('Login ayaa loo baahan yahay');
  const token=await u.getIdToken();
- const r=await fetch(`${firebaseConfig.databaseURL}/${path}.json?auth=${token}`,{
+ const clean=path.split('/').map(encodeURIComponent).join('/');
+ const r=await fetch(`${firebaseConfig.databaseURL}/${clean}.json?auth=${encodeURIComponent(token)}`,{
   method,cache:'no-store',
   headers:{'Content-Type':'application/json'},
   body:body===undefined?undefined:JSON.stringify(body)
  });
- const data=await r.json();
- if(!r.ok)throw Error(data.error||'Database error');
+ let data;
+ try{data=await r.json()}catch{data=null}
+ if(!r.ok)throw Error(`${path}: ${data?.error||'Database error'}`);
  return data;
 }
 const get=p=>rest(p);
@@ -199,17 +201,30 @@ async function register(){
  const code=$('#code').value.trim().toUpperCase();
  const email=$('#remail').value.trim();
  const pass=$('#rpass').value;
+
  if(!name||!/^SCH-[A-Z2-9]{6}$/.test(code))
   return alert('Geli magaca iyo School ID sax ah.');
+ if(!email)return alert('Geli email sax ah.');
  if(pass.length<6)return alert('Password-ku waa inuu ugu yaraan 6 xaraf noqdaa.');
+
  const school=await get('schools/'+code);
  if(!school)return alert('School ID-ga lama helin. Hubi ID-ga iskuulka.');
+
  const credential=await auth.createUserWithEmailAndPassword(email,pass);
- await set('users/'+credential.user.uid,code);
- await set(`members/${code}/${credential.user.uid}`,{
-  name,email,role:'pending',createdAt:Date.now()
- });
- alert('Codsigaaga waa la diray. School Admin ayaa ansixinaya.');
+ const uid=credential.user.uid;
+
+ try{
+  await set('users/'+uid,code);
+  await set(`members/${code}/${uid}`,{
+   name,email,role:'pending',createdAt:Date.now()
+  });
+  alert('Codsigaaga waa la diray. School Admin ayaa ansixinaya.');
+  await load();
+ }catch(err){
+  console.error(err);
+  alert('Account-ka waa la sameeyey, laakiin xogta iskuulka si buuxda looma kaydin. Ha isku dayin inaad isla email-ka mar kale iska diiwaangeliso. La xiriir maamulka iskuulka.');
+  await auth.signOut();
+ }
 }
 
 async function updateHeader(){
@@ -229,13 +244,16 @@ async function updateHeader(){
  $('#headerRole').textContent=role;
 }
 
+function canSeeMenu(key){
+ if(isSuper)return true;
+ const r=me?.role;
+ if(key==='people')return r==='admin';
+ if(key==='finance')return r==='admin'||r==='student';
+ if(key==='att')return r==='admin'||r==='teacher'||r==='student';
+ return true;
+}
 function navigation(){
- const available=isSuper?menus:menus.filter(x=>{
-  if(x[0]==='people')return me.role==='admin';
-  if(x[0]==='finance')return ['admin','student'].includes(me.role);
-  if(x[0]==='att')return ['admin','teacher','student'].includes(me.role);
-  return true;
- });
+ const available=menus.filter(x=>canSeeMenu(x[0]));
  $('#nav').innerHTML=available.map(x=>`
  <button class="${page===x[0]?'active':''}" data-a="page" data-id="${x[0]}">
  ${x[1]} ${x[2]}</button>`).join('');
@@ -283,7 +301,9 @@ async function compressImage(file){
     if(w>h&&w>max){h=Math.round(h*max/w);w=max}
     else if(h>max){w=Math.round(w*max/h);h=max}
     canvas.width=w;canvas.height=h;
-    canvas.getContext('2d').drawImage(img,0,0,w,h);
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return reject(Error('Sawirka lama diyaarin karin.'));
+    ctx.drawImage(img,0,0,w,h);
     resolve(canvas.toDataURL('image/jpeg',0.72));
    };
    img.src=reader.result;
@@ -366,8 +386,6 @@ async function superView(){
  const all=Object.keys(sc);
  const data=all.map(id=>({id,x:info(id)}));
  const sum=k=>data.reduce((t,v)=>t+v.x[k],0);
- const stat=(label,value,icon,color)=>`
- <div class="stat" style="--c:${color}">${icon}<b>${value}</b><small>${label}</small></div>`;
 
  if(openedSchool&&sc[openedSchool]){
   const x=info(openedSchool);
@@ -375,14 +393,14 @@ async function superView(){
   <button data-a="backSchools">← Dhammaan iskuullada</button>
   <h2>🏫 ${esc(sc[openedSchool].name)}</h2>
   <div class="stats">
-   ${stat('Arday',x.students,'🎓','#075ecb')}
-   ${stat('Macallimiin',x.teachers,'👨‍🏫','#8b35d6')}
-   ${stat('Staff',x.staff,'👥','#12998a')}
-   ${stat('Codsiyo',x.pending,'⏳','#f58a0b')}
-   ${stat('Total Fees',money(x.total),'💰','#075ecb')}
-   ${stat('La bixiyey',money(x.paid),'✅','#168747')}
-   ${stat('Haraaga',money(x.due),'❗','#d32f38')}
-   ${stat('Attendance',x.attendance+'%','📊','#8b35d6')}
+   ${statBox('Arday',x.students,'🎓','#075ecb')}
+   ${statBox('Macallimiin',x.teachers,'👨‍🏫','#8b35d6')}
+   ${statBox('Staff',x.staff,'👥','#12998a')}
+   ${statBox('Codsiyo',x.pending,'⏳','#f58a0b')}
+   ${statBox('Total Fees',money(x.total),'💰','#075ecb')}
+   ${statBox('La bixiyey',money(x.paid),'✅','#168747')}
+   ${statBox('Haraaga',money(x.due),'❗','#d32f38')}
+   ${statBox('Attendance',x.attendance+'%','📊','#8b35d6')}
   </div>
   <div class="card"><h3>Finance Statistics</h3>
    ${meter('La bixiyey',x.total?x.paid/x.total*100:0)}
@@ -392,17 +410,18 @@ async function superView(){
   <button data-a="rename" data-id="${esc(openedSchool)}">Beddel magaca</button>`);
   return;
  }
+
  show(`
  <h2>Super Admin Dashboard</h2>
  <div class="stats">
- ${stat('Iskuullo',all.length,'🏫','#075ecb')}
- ${stat('Arday',sum('students'),'🎓','#8b35d6')}
- ${stat('Macallimiin',sum('teachers'),'👨‍🏫','#12998a')}
- ${stat('Staff',sum('staff'),'👥','#f58a0b')}
- ${stat('Codsiyo',sum('pending'),'⏳','#d6336c')}
- ${stat('Total Fees',money(sum('total')),'💰','#075ecb')}
- ${stat('La bixiyey',money(sum('paid')),'✅','#168747')}
- ${stat('Haraaga',money(sum('due')),'❗','#d32f38')}
+ ${statBox('Iskuullo',all.length,'🏫','#075ecb')}
+ ${statBox('Arday',sum('students'),'🎓','#8b35d6')}
+ ${statBox('Macallimiin',sum('teachers'),'👨‍🏫','#12998a')}
+ ${statBox('Staff',sum('staff'),'👥','#f58a0b')}
+ ${statBox('Codsiyo',sum('pending'),'⏳','#d6336c')}
+ ${statBox('Total Fees',money(sum('total')),'💰','#075ecb')}
+ ${statBox('La bixiyey',money(sum('paid')),'✅','#168747')}
+ ${statBox('Haraaga',money(sum('due')),'❗','#d32f38')}
  </div>
  <div class="card"><h3>➕ Abuur Iskuul Cusub</h3>
  ${field('schoolName','Magaca iskuulka')}
@@ -452,13 +471,16 @@ function timetable(data,admin){
  return html;
 }
 
-/* SCHOOL DASHBOARD */
+/* SCHOOL DASHBOARD - DATA ACCESS MATCHES YOUR RULES */
 async function schoolView(){
  const u=auth.currentUser;
  const school=await get('schools/'+sid+'/name')||'School';
  const role=me.role;
  const admin=role==='admin'||isSuper;
+ const teacher=role==='teacher';
  const student=role==='student';
+ const staff=role==='staff';
+
  if(role==='pending'){
   show(`<div class="card"><h2>Hello, ${esc(me.name)}</h2>
   <h3>⏳ Codsigaaga weli waa la sugayaa.</h3>
@@ -468,128 +490,177 @@ async function schoolView(){
  }
  if(role==='rejected'){
   show(`<div class="card"><h2>Codsiga waa la diiday</h2>
-  <p>Codsigaaga ku biiritaanka iskuulkan lama ansixin. Fadlan la xiriir maamulka iskuulka.</p>
+  <p>Codsigaaga lama ansixin. Fadlan la xiriir maamulka iskuulka.</p>
   <button class="red" data-a="logout">Logout</button></div>`);
   return;
  }
 
- const members=await get('members/'+sid)||{};
+ navigation();
+
+ // Members: Admin, Teacher and Super Admin can read the school list.
+ // Student and Staff can only read their own member record.
+ let members={};
+ if(admin||teacher){
+  members=await get('members/'+sid)||{};
+ }else{
+  const own=await get(`members/${sid}/${u.uid}`);
+  if(own)members[u.uid]=own;
+ }
+
  const students=Object.entries(members).filter(([id,x])=>x.role==='student');
  const teachers=Object.entries(members).filter(([id,x])=>x.role==='teacher');
  const pending=Object.entries(members).filter(([id,x])=>x.role==='pending');
+
+ // These paths are readable by all active school roles in your rules.
  const tt=await get('table/'+sid)||{};
  const news=await get('news/'+sid)||{};
- const fees=await get('fees/'+sid)||{};
+
+ // Fees: student reads only own fee record; admin reads school fees.
+ let fees={};
+ if(admin){
+  fees=await get('fees/'+sid)||{};
+ }else if(student){
+  const ownFee=await get(`fees/${sid}/${u.uid}`);
+  if(ownFee)fees[u.uid]=ownFee;
+ }
+
  const myFee=fees[u.uid]||{total:0,paid:0};
  const due=Number(myFee.total||0)-Number(myFee.paid||0);
- const myAtt=student?await get(`att/${sid}/${u.uid}`)||{}:await get('att/'+sid)||{};
- const allMarks=student?Object.values(myAtt):Object.values(myAtt).flatMap(x=>Object.values(x||{}));
+
+ // Attendance: student reads own record; admin/teacher reads school records.
+ let myAtt={};
+ if(student){
+  myAtt=await get(`att/${sid}/${u.uid}`)||{};
+ }else if(admin||teacher){
+  myAtt=await get('att/'+sid)||{};
+ }
+
+ const allMarks=student
+  ?Object.values(myAtt)
+  :Object.values(myAtt).flatMap(x=>Object.values(x||{}));
  const present=allMarks.filter(x=>x==='P').length;
  const absent=allMarks.filter(x=>x==='A').length;
  const late=allMarks.filter(x=>x==='L').length;
  const today=DAYS[(new Date().getDay()+1)%7];
  const next=Object.values(tt).filter(x=>x.day===today);
- const stat=(label,value,icon,color)=>`
- <div class="stat" style="--c:${color}">${icon}<b>${value}</b><small>${label}</small></div>`;
- navigation();
+
  let html='';
 
  if(page==='dash'){
-  html+=`<h2>Hello, ${esc(me.name)}<br><small>${esc(roles[role])} · ${esc(school)}</small></h2>
+  html+=`<h2>Hello, ${esc(me.name)}<br>
+  <small>${esc(roles[role]||role)} · ${esc(school)}</small></h2>
   <div class="tiles">
-  ${menus.filter(x=>{
-   if(x[0]==='people')return admin;
-   if(x[0]==='finance')return admin||student;
-   return true;
-  }).slice(1).map(([p,i,l],n)=>`
-   <button class="tile" data-a="page" data-id="${p}" style="--c:${['#075ecb','#8b35d6','#12998a','#f58a0b','#d6336c'][n%5]}">
+  ${menus.filter(x=>canSeeMenu(x[0])).slice(1).map(([p,i,l],n)=>`
+   <button class="tile" data-a="page" data-id="${p}"
+   style="--c:${['#075ecb','#8b35d6','#12998a','#f58a0b','#d6336c'][n%5]}">
    <i>${i}</i>${l}</button>`).join('')}
   </div>`;
+
   if(admin){
    const total=Object.values(fees).reduce((a,x)=>a+(+x.total||0),0);
    const paid=Object.values(fees).reduce((a,x)=>a+(+x.paid||0),0);
    html+=`<div class="stats">
-   ${stat('Arday',students.length,'🎓','#075ecb')}
-   ${stat('Macallimiin',teachers.length,'👨‍🏫','#8b35d6')}
-   ${stat('Codsiyo cusub',pending.length,'⏳','#f58a0b')}
-   ${stat('Total Fees',money(total),'💰','#075ecb')}
-   ${stat('La bixiyey',money(paid),'✅','#168747')}
-   ${stat('Haraaga',money(total-paid),'❗','#d32f38')}
+   ${statBox('Arday',students.length,'🎓','#075ecb')}
+   ${statBox('Macallimiin',teachers.length,'👨‍🏫','#8b35d6')}
+   ${statBox('Codsiyo cusub',pending.length,'⏳','#f58a0b')}
+   ${statBox('Total Fees',money(total),'💰','#075ecb')}
+   ${statBox('La bixiyey',money(paid),'✅','#168747')}
+   ${statBox('Haraaga',money(total-paid),'❗','#d32f38')}
    </div>`;
   }
+
   if(student){
    html+=`<div class="stats">
-   ${stat('Total Fees',money(myFee.total),'💰','#075ecb')}
-   ${stat('Paid',money(myFee.paid),'✅','#168747')}
-   ${stat('Due',money(due),'❗','#d32f38')}
-   ${stat('Attendance',present,'📊','#8b35d6')}
+   ${statBox('Total Fees',money(myFee.total),'💰','#075ecb')}
+   ${statBox('Paid',money(myFee.paid),'✅','#168747')}
+   ${statBox('Due',money(due),'❗','#d32f38')}
+   ${statBox('Attendance',present,'📊','#8b35d6')}
    </div>`;
   }
-  html+=attendanceStats(myAtt);
+
+  if(admin||teacher||student)html+=attendanceStats(myAtt);
+
   html+=`<div class="card"><h3>📅 Today's Classes</h3>
   ${next.map(x=>`<div class="slot"><b>${esc(x.time)}</b>
-  <div><b>${esc(x.course)}</b><small>${esc(x.teacher||'-')} · ${esc(x.room||'-')}</small></div></div>`).join('')||'Maanta xiisado ma jiraan.'}
-  </div><h3>📢 Ogeysiisyada</h3>
-  ${Object.values(news).slice(-3).reverse().map(x=>`<div class="card notice">${esc(x)}</div>`).join('')||'<div class="card">Ogeysiis ma jiro.</div>'}`;
- }
-
- /* STUDENT ACCEPTANCE */
- if(page==='people'&&admin){
-  html=`<h2>👥 Maamulka Dadka</h2>
-  <div class="card">
-   <h3>⏳ Codsiyada Ardayda Cusub (${pending.length})</h3>
-   ${pending.map(([id,m])=>`
-   <div class="card">
-    <b>${esc(m.name)}</b>
-    <p>${esc(m.email)}</p>
-    <small>Codsaday: ${new Date(m.createdAt||Date.now()).toLocaleString()}</small>
-    <div>
-     <button class="green" data-a="approveStudent" data-id="${esc(id)}">✓ Approve</button>
-     <button class="red" data-a="rejectStudent" data-id="${esc(id)}">✕ Reject</button>
-    </div>
-   </div>`).join('')||'<p>Ma jiraan codsiyo cusub.</p>'}
+  <div><b>${esc(x.course)}</b>
+  <small>${esc(x.teacher||'-')} · ${esc(x.room||'-')}</small></div></div>`).join('')||'Maanta xiisado ma jiraan.'}
   </div>
-  <div class="card"><h3>Dhammaan xubnaha (${Object.keys(members).length})</h3>
-   ${Object.entries(members).map(([id,m])=>`
-   <div class="card">
-    <b>${esc(m.name)}</b>
-    <p>${esc(m.email)}</p>
-    <span class="tag" style="background:${m.role==='student'?'#168747':m.role==='pending'?'#e98a12':m.role==='rejected'?'#d52e38':'#075ecb'}">${esc(roles[m.role]||m.role)}</span>
-    <select data-role="${esc(id)}">
-    ${['pending','student','teacher','staff','admin','rejected'].map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${r}</option>`).join('')}
-    </select>
-    <button class="red" data-a="removeMember" data-id="${esc(id)}">Ka saar</button>
-   </div>`).join('')||'Xubno ma jiraan.'}
-  </div>`;
+  <h3>📢 Ogeysiisyada</h3>
+  ${Object.values(news).slice(-3).reverse().map(x=>
+   `<div class="card notice">${esc(x)}</div>`
+  ).join('')||'<div class="card">Ogeysiis ma jiro.</div>'}`;
  }
 
- if(page==='att'){
-  if(student){
-   html=`<h2>My Attendance</h2><div class="stats">
-   ${stat('Present',present,'✅','#168747')}
-   ${stat('Absent',absent,'❌','#d32f38')}
-   ${stat('Late',late,'⏰','#f58a0b')}
-   </div>${attendanceStats(myAtt)}`;
+ /* PEOPLE */
+ if(page==='people'){
+  if(!admin){
+   html='<div class="card">Ma lihid oggolaansho Maamulka Dadka.</div>';
   }else{
-   html=`<h2>Attendance Management</h2><div class="card">
-   <select id="course">${COURSES.map(c=>`<option>${c}</option>`).join('')}</select>
-   <input id="attDate" type="date" value="${selectedDate}">
-   ${students.map(([id,m])=>`<div class="card"><b>${esc(m.name)}</b><br>
-   ${[['P','Present'],['L','Late'],['A','Absent']].map(([k,v])=>`<button data-a="mark" data-id="${esc(id)}" data-k="${k}">${v}</button>`).join('')}
-   </div>`).join('')}
+   html=`<h2>👥 Maamulka Dadka</h2>
+   <div class="card">
+    <h3>⏳ Codsiyada Ardayda Cusub (${pending.length})</h3>
+    ${pending.map(([id,m])=>`
+    <div class="card">
+     <b>${esc(m.name)}</b><p>${esc(m.email)}</p>
+     <small>Codsaday: ${new Date(m.createdAt||Date.now()).toLocaleString()}</small>
+     <div>
+      <button class="green" data-a="approveStudent" data-id="${esc(id)}">✓ Approve</button>
+      <button class="red" data-a="rejectStudent" data-id="${esc(id)}">✕ Reject</button>
+     </div>
+    </div>`).join('')||'<p>Ma jiraan codsiyo cusub.</p>'}
+   </div>
+   <div class="card">
+    <h3>Dhammaan xubnaha (${Object.keys(members).length})</h3>
+    ${Object.entries(members).map(([id,m])=>`
+    <div class="card">
+     <b>${esc(m.name)}</b><p>${esc(m.email)}</p>
+     <span class="tag" style="background:${m.role==='student'?'#168747':m.role==='pending'?'#e98a12':m.role==='rejected'?'#d52e38':'#075ecb'}">${esc(roles[m.role]||m.role)}</span>
+     <select data-role="${esc(id)}">
+     ${['pending','student','teacher','staff','rejected'].map(r=>
+      `<option value="${r}" ${m.role===r?'selected':''}>${r}</option>`
+     ).join('')}
+     </select>
+     <button class="red" data-a="removeMember" data-id="${esc(id)}">Ka saar / Diid</button>
+    </div>`).join('')||'Xubno ma jiraan.'}
    </div>`;
   }
  }
 
- /* FINANCE MANAGEMENT */
+ /* ATTENDANCE */
+ if(page==='att'){
+  if(student){
+   html=`<h2>My Attendance</h2>
+   <div class="stats">
+   ${statBox('Present',present,'✅','#168747')}
+   ${statBox('Absent',absent,'❌','#d32f38')}
+   ${statBox('Late',late,'⏰','#f58a0b')}
+   </div>${attendanceStats(myAtt)}`;
+  }else if(admin||teacher){
+   html=`<h2>Attendance Management</h2>
+   <div class="card">
+   <select id="course">${COURSES.map(c=>`<option>${c}</option>`).join('')}</select>
+   <input id="attDate" type="date" value="${selectedDate}">
+   ${students.map(([id,m])=>`
+   <div class="card"><b>${esc(m.name)}</b><br>
+   ${[['P','Present'],['L','Late'],['A','Absent']].map(([k,v])=>
+    `<button data-a="mark" data-id="${esc(id)}" data-k="${k}">${v}</button>`
+   ).join('')}
+   </div>`).join('')}
+   </div>`;
+  }else{
+   html='<div class="card">Ma lihid oggolaansho Attendance.</div>';
+  }
+ }
+
+ /* FINANCE */
  if(page==='finance'){
   if(student){
    const history=await paymentHistory(sid,u.uid);
    html=`<h2>💰 My Finance</h2>
    <div class="stats">
-   ${stat('Total Fees',money(myFee.total),'💰','#075ecb')}
-   ${stat('Paid',money(myFee.paid),'✅','#168747')}
-   ${stat('Due',money(due),'❗','#d32f38')}
+   ${statBox('Total Fees',money(myFee.total),'💰','#075ecb')}
+   ${statBox('Paid',money(myFee.paid),'✅','#168747')}
+   ${statBox('Due',money(due),'❗','#d32f38')}
    </div>
    <div class="card">
     <h3>Payment Progress</h3>
@@ -598,19 +669,22 @@ async function schoolView(){
     <p><b>La bixiyey:</b> ${money(myFee.paid)}</p>
     <p><b>Haraaga:</b> ${money(due)}</p>
    </div>
-   <div class="card"><h3>📜 Taariikhda Lacag-bixinta</h3>
-   ${historyHTML(history)}</div>`;
+   <div class="card">
+    <h3>📜 Taariikhda Lacag-bixinta</h3>
+    ${historyHTML(history)}
+   </div>`;
   }else if(admin){
    const total=Object.values(fees).reduce((a,x)=>a+(+x.total||0),0);
    const paid=Object.values(fees).reduce((a,x)=>a+(+x.paid||0),0);
    html=`<h2>💰 Finance Management</h2>
    <div class="stats">
-   ${stat('Total Fees',money(total),'💰','#075ecb')}
-   ${stat('Paid',money(paid),'✅','#168747')}
-   ${stat('Due',money(total-paid),'❗','#d32f38')}
+   ${statBox('Total Fees',money(total),'💰','#075ecb')}
+   ${statBox('Paid',money(paid),'✅','#168747')}
+   ${statBox('Due',money(total-paid),'❗','#d32f38')}
    </div>
-   <div class="card"><h3>Finance Summary</h3>
-   ${meter('Lacagta la bixiyey',total?paid/total*100:0)}
+   <div class="card">
+    <h3>Finance Summary</h3>
+    ${meter('Lacagta la bixiyey',total?paid/total*100:0)}
    </div>
    <h3>Liiska Lacagaha Ardayda</h3>
    ${students.map(([id,m])=>{
@@ -626,6 +700,8 @@ async function schoolView(){
      <button data-a="showHistory" data-id="${esc(id)}">📜 Payment History</button>
     </div>`;
    }).join('')||'<div class="card">Arday lama helin.</div>'}`;
+  }else{
+   html='<div class="card">Ma lihid oggolaansho Finance.</div>';
   }
  }
 
@@ -633,12 +709,16 @@ async function schoolView(){
 
  if(page==='news'){
   html='<h2>Ogeysiisyada</h2>';
-  if(admin)html+=`<div class="card">${field('newNews','Ogeysiis cusub')}
-  <button data-a="addNews">Dir ogeysiis</button></div>`;
+  if(admin){
+   html+=`<div class="card">
+   ${field('newNews','Ogeysiis cusub')}
+   <button data-a="addNews">Dir ogeysiis</button>
+   </div>`;
+  }
   html+=Object.entries(news).reverse().map(([id,n])=>`
-  <div class="card notice">${esc(n)}
-  ${admin?`<button class="red" data-a="deleteNews" data-id="${esc(id)}">Tirtir</button>`:''}
-  </div>`).join('');
+   <div class="card notice">${esc(n)}
+   ${admin?`<button class="red" data-a="deleteNews" data-id="${esc(id)}">Tirtir</button>`:''}
+   </div>`).join('');
  }
 
  if(page==='profile'){await profilePage();return}
@@ -649,6 +729,7 @@ async function schoolView(){
 async function load(){
  const u=auth.currentUser;
  if(!u){login();return}
+
  isSuper=await get('supers/'+u.uid)===true;
 
  if(isSuper){
@@ -665,15 +746,21 @@ async function load(){
  sid=await get('users/'+u.uid);
  if(!sid){
   show(`<div class="card"><h2>Account incomplete</h2>
-  Account-kan School ID kuma xirna.<p>UID: ${esc(u.uid)}</p></div>`);
+  Account-kan School ID kuma xirna.
+  <p>UID: ${esc(u.uid)}</p>
+  <button class="red" data-a="logout">Logout</button></div>`);
   return;
  }
+
  me=await get(`members/${sid}/${u.uid}`);
- if(!me){show('<div class="card">Account-kaaga lama helin.</div>');return}
- await updateHeader();
- if(me.role==='pending'||me.role==='rejected'){
-  await schoolView();return;
+ if(!me){
+  show(`<div class="card"><h2>Account-kaaga lama helin</h2>
+  <p>La xiriir maamulka iskuulka.</p>
+  <button class="red" data-a="logout">Logout</button></div>`);
+  return;
  }
+
+ await updateHeader();
  if(page==='profile'){await profilePage();return}
  await schoolView();
 }
@@ -684,15 +771,20 @@ document.addEventListener('click',async e=>{
  if(!b)return;
  const a=b.dataset.a,id=b.dataset.id,k=b.dataset.k;
  const u=auth.currentUser;
+
  if(a==='profileMenu'){
   if(!u)return;
   e.stopPropagation();
   $('#profileDropdown').classList.toggle('open');
   return;
  }
+
  try{
   if(a==='login'){
-   await auth.signInWithEmailAndPassword($('#email').value.trim(),$('#pass').value);
+   const email=$('#email').value.trim();
+   const pass=$('#pass').value;
+   if(!email||!pass)return alert('Geli email iyo password.');
+   await auth.signInWithEmailAndPassword(email,pass);
    return;
   }
   if(a==='register'){await register();return}
@@ -719,24 +811,34 @@ document.addEventListener('click',async e=>{
    page='profile';$('#drawer').classList.remove('open');await load();return;
   }
   if(a==='dash'){page='dash';openedSchool=null;sid=null;await load();return}
-  if(a==='page'){page=id;$('#drawer').classList.remove('open');await load();return}
+  if(a==='page'){
+   if(!canSeeMenu(id))return alert('Ma lihid oggolaansho qaybtaan.');
+   page=id;$('#drawer').classList.remove('open');await load();return;
+  }
   if(a==='reload'){await load();return}
 
+  /* SUPER ADMIN SCHOOL ACTIONS */
   if(a==='createSchool'){
+   if(!isSuper)return alert('Super Admin oo keliya.');
    const name=$('#schoolName').value.trim();
    if(!name)return alert('Geli magaca iskuulka.');
    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-   const random=Array.from(crypto.getRandomValues(new Uint8Array(6))).map(x=>chars[x%chars.length]).join('');
+   const random=Array.from(crypto.getRandomValues(new Uint8Array(6)))
+    .map(x=>chars[x%chars.length]).join('');
    const schoolId='SCH-'+random;
    await set('schools/'+schoolId,{name,createdAt:Date.now()});
    alert('Iskuulka waa la abuuray. ID: '+schoolId);
    await load();return;
   }
   if(a==='schoolDetail'||a==='manage'){
+   if(!isSuper)return alert('Super Admin oo keliya.');
    openedSchool=id;page='dash';sid=id;await load();return;
   }
-  if(a==='backSchools'){openedSchool=null;sid=null;page='dash';await load();return}
+  if(a==='backSchools'){
+   openedSchool=null;sid=null;page='dash';await load();return;
+  }
   if(a==='rename'){
+   if(!isSuper)return alert('Super Admin oo keliya.');
    const name=prompt('Magaca cusub ee iskuulka:');
    if(!name?.trim())return;
    await set('schools/'+id+'/name',name.trim());await load();return;
@@ -744,6 +846,7 @@ document.addEventListener('click',async e=>{
 
   /* APPROVE STUDENT */
   if(a==='approveStudent'){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
    if(!confirm('Ma ansixinaysaa ardaygan?'))return;
    await set(`members/${sid}/${id}/role`,'student');
    await set(`members/${sid}/${id}/approvedAt`,Date.now());
@@ -754,6 +857,7 @@ document.addEventListener('click',async e=>{
 
   /* REJECT STUDENT */
   if(a==='rejectStudent'){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
    if(!confirm('Ma diidaysaa codsigan?'))return;
    await set(`members/${sid}/${id}/role`,'rejected');
    await set(`members/${sid}/${id}/rejectedAt`,Date.now());
@@ -764,6 +868,7 @@ document.addEventListener('click',async e=>{
 
   /* SET TOTAL FEES */
   if(a==='setFee'){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
    const old=await get(`fees/${sid}/${id}`)||{};
    const total=prompt('Total fees-ka ardayga:',old.total||0);
    if(total===null)return;
@@ -775,6 +880,7 @@ document.addEventListener('click',async e=>{
 
   /* ADD PAYMENT */
   if(a==='addPayment'){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
    const old=await get(`fees/${sid}/${id}`)||{total:0,paid:0};
    const balance=Number(old.total||0)-Number(old.paid||0);
    if(balance<=0)return alert('Ardaygani wax lacag ah kuma laha.');
@@ -784,6 +890,8 @@ document.addEventListener('click',async e=>{
    if(+amount>balance)return alert('Lacagtu way ka badan tahay haraaga.');
    const note=prompt('Faahfaahin (ikhtiyaari):','School fee payment')||'School fee payment';
    const newPaid=Number(old.paid||0)+Number(amount);
+
+   // Labada qoraal waa laba codsi oo kala gaar ah; hubi natiijada mid kasta.
    await set(`fees/${sid}/${id}`,{...old,total:Number(old.total||0),paid:newPaid});
    await push(`payments/${sid}/${id}`,{
     amount:Number(amount),note,date:Date.now(),recordedBy:u.uid
@@ -793,6 +901,7 @@ document.addEventListener('click',async e=>{
   }
 
   if(a==='showHistory'){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
    const m=await get(`members/${sid}/${id}`)||{};
    const history=await paymentHistory(sid,id);
    const f=await get(`fees/${sid}/${id}`)||{};
@@ -805,32 +914,49 @@ document.addEventListener('click',async e=>{
    return;
   }
 
+  /* ATTENDANCE */
   if(a==='mark'){
+   if(!(isSuper||me?.role==='admin'||me?.role==='teacher'))
+    return alert('Ma lihid oggolaansho Attendance.');
    const c=$('#course').value,d=$('#attDate').value||selectedDate;
-   await set(`att/${sid}/${id}/${d}_${c}`,k);await load();return;
-  }
-  if(a==='removeMember'){
-   if(!confirm('Ma ka saaraysaa qofkan?'))return;
-   await remove(`members/${sid}/${id}`);
-   await remove(`users/${id}`);
+   await set(`att/${sid}/${id}/${d}_${c}`,k);
    await load();return;
   }
+
+  /* REMOVE MEMBER: KEEP USERS LINK, MARK REJECTED */
+  if(a==='removeMember'){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
+   if(!confirm('Qofkan ma ka saaraysaa iskuulka? Account-kiisa waa la xannibi doonaa iskuulkan.'))return;
+   await set(`members/${sid}/${id}/role`,'rejected');
+   await set(`members/${sid}/${id}/removedAt`,Date.now());
+   await set(`members/${sid}/${id}/removedBy`,u.uid);
+   alert('Qofka waxaa loo beddelay Rejected.');
+   await load();return;
+  }
+
+  /* TIMETABLE */
   if(a==='addTime'){
+   if(!(isSuper||me?.role==='admin'))return alert('Admin oo keliya ayaa ku dari kara jadwal.');
    const x={day:$('#tday').value,time:$('#ttime').value,
     course:$('#tcourse').value,teacher:$('#tteacher').value,room:$('#troom').value};
    if(!x.time||!x.course)return alert('Geli waqtiga iyo maaddada.');
    await push('table/'+sid,x);await load();return;
   }
   if(a==='deleteTime'){
+   if(!(isSuper||me?.role==='admin'))return alert('Admin oo keliya.');
    if(!confirm('Ma tirtiraysaa xiisaddan?'))return;
    await remove(`table/${sid}/${id}`);await load();return;
   }
+
+  /* NEWS */
   if(a==='addNews'){
+   if(!(isSuper||me?.role==='admin'))return alert('Admin oo keliya.');
    const n=$('#newNews').value.trim();
    if(!n)return alert('Geli ogeysiiska.');
    await push('news/'+sid,n);await load();return;
   }
   if(a==='deleteNews'){
+   if(!(isSuper||me?.role==='admin'))return alert('Admin oo keliya.');
    if(!confirm('Ma tirtiraysaa ogeysiiska?'))return;
    await remove(`news/${sid}/${id}`);await load();return;
   }
@@ -847,6 +973,8 @@ document.addEventListener('change',async e=>{
  try{
   if(t.id==='profileFile'){await uploadPhoto(t.files[0]);return}
   if(t.dataset.role){
+   if(!(isSuper||me?.role==='admin'))return alert('Ma lihid oggolaansho.');
+   if(t.value==='admin')return alert('School Admin ma abuuri karo Admin kale.');
    await set(`members/${sid}/${t.dataset.role}/role`,t.value);
    await load();return;
   }
